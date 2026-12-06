@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi Pradita IPA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: pelatih sains yang tegas dan jelas — satu bab, satu misi.
+   IDEA: papan instrumen kokpit: setiap bab satu "indikator" dengan jarum progres.
+   PICTURE: peta 16 bab berupa deret indikator bernilai, lalu ruang ujian CBT sebagai alat kerja.
+   COLOUR & TYPE: kobalt seragam sekolah, putih, oranye sinyal; Barlow Condensed + Barlow.
+   LAYOUT: pita kobalt penuh dengan navigasi, lalu satu tampilan per hash (beranda, bab-N, simulasi). */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fc,#0b1230);--card:light-dark(#fff,#131c42);--ink:light-dark(#121a3a,#e9edfb);--mut:light-dark(#5a6488,#9aa5cc);--line:light-dark(#dde3f3,#26305e);--co:#1d3fb8;--co2:light-dark(#e7ecff,#1b2758);--coT:light-dark(#1d3fb8,#8ea6ff);--acc:#ff5a36;--ok:#12a06a;--rg:#f0a000}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:22px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.mut{color:var(--mut)}.small{font-size:14px}.hide{display:none!important}
+button,input{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--co);border-color:var(--co);color:#fff}.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mx{display:inline-grid;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:6px;padding:2px 6px;margin:2px 3px;column-gap:10px;font-variant-numeric:tabular-nums;line-height:1.3;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--co);color:#fff;padding:18px max(5vw,16px) 0}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+.brand h1{font-size:clamp(30px,4.5vw,46px)}.brand p{margin:4px 0 14px;opacity:.85;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 16px;border-radius:10px 10px 0 0;opacity:.85}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+@media(max-width:600px){nav a{padding:12px 10px;font-size:15px}}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand"><h1>Misi Pradita · IPA</h1><p>Fisika, Biologi, Kimia: 16 bab materi, latihan per bab, dan simulasi bertimer</p></div>
+  <nav id="nav"><a href="#beranda" data-v="beranda">Peta bab</a><a href="#bab-1" data-v="bab">Belajar bab</a><a href="#simulasi" data-v="simulasi">Simulasi</a></nav>
+</div></header>
+
+<style>
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.stat .card b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:clamp(30px,4vw,42px);display:block;line-height:1;color:var(--coT)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.gauge{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink)}
+.gauge:hover{border-color:var(--co)}
+.dial{flex:none;width:64px;height:64px}
+.gauge h3{font-size:19px;overflow-wrap:anywhere}.gauge p{margin:2px 0 0}
+.lvl{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--co2);color:var(--coT);margin-top:4px}
+.lvl.bio{background:color-mix(in srgb,var(--ok) 16%,var(--card));color:var(--ok)}.lvl.kim{background:color-mix(in srgb,var(--acc) 16%,var(--card));color:var(--acc)}
+@media(max-width:700px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main id="v-beranda" class="band"><div class="wrap">
+  <div class="stat">
+    <div class="card"><b id="sBab">0/16</b><span class="small mut">bab sudah dikuasai (≥ 80%)</span></div>
+    <div class="card"><b id="sAvg">—</b><span class="small mut">rata-rata nilai uji bab</span></div>
+    <div class="card"><b id="sSim">—</b><span class="small mut">nilai simulasi terakhir</span></div>
+    <div class="card"><b>216</b><span class="small mut">soal orisinal + pembahasan</span></div>
+  </div>
+  <h2 style="margin-bottom:6px">Peta 16 bab</h2>
+  <p class="mut" style="margin-top:0">Lingkaran menunjukkan nilai terbaik uji bab. Cakupan bab mengikuti e-book persiapan IPA dan lampiran silabus IPA terbaru (termasuk forensik, ikatan kimia, dan stoikiometri). Warna label menunjukkan bidang: Fisika, Biologi, atau Kimia.</p>
+  <div class="grid" id="babGrid"></div>
+  <section class="card" style="margin-top:22px"><h3>Cara pakai yang disarankan</h3>
+    <ol style="margin:10px 0 0;padding-left:20px"><li>Baca ringkasan materi satu bab, lalu kerjakan <b>Latihan</b> (pembahasan langsung muncul).</li><li>Setelah paham, kerjakan <b>Uji bab</b> (15 menit). Target ≥ 80% sebelum pindah bab.</li><li>Setiap selesai satu bidang (Fisika, Biologi, Kimia), kerjakan satu <b>Simulasi</b> 40 soal / 90 menit tanpa kalkulator.</li><li>Ulangi bab yang muncul di daftar "perlu diulang" pada hasil simulasi.</li></ol></section>
+</div></main>
+
+<style>
+.bhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin-bottom:16px}
+.bnav{display:flex;gap:8px;flex-wrap:wrap}
+.mat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.mat h4{margin:0 0 6px;font-size:14px;color:var(--mut);font-weight:600}.mat ul{margin:0;padding-left:20px}
+.rumus{font-family:ui-monospace,Menlo,monospace;font-size:15px;background:var(--co2);padding:12px 14px;border-radius:10px;overflow-x:auto}.rumus div{white-space:pre-wrap;margin:2px 0}
+.trap{border-left:4px solid var(--acc);padding:8px 14px;margin-top:14px}
+.modes{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+@media(max-width:760px){.mat{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="v-bab" class="band hide"><div class="wrap">
+  <div id="babInfo"></div>
+  <section id="babQuiz" style="margin-top:20px"></section>
+</div></main>
+
+<style>
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.pick h3{font-size:26px}.pick p{margin:6px 0 14px}
+@media(max-width:860px){.pick{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="v-simulasi" class="band hide"><div class="wrap">
+  <section id="simPick">
+    <h2>Simulasi tes akademik</h2>
+    <p class="mut">40 soal campuran Fisika, Biologi, Kimia · 90 menit · tanpa kalkulator · tanda Yakin/Ragu seperti CBT asli. Sekitar 25% soal berbahasa Inggris. Pembahasan dan analisis per bab muncul setelah dikumpulkan. Siapkan kertas buram.</p>
+    <div class="pick" id="simCards"></div>
+    <section class="card" style="margin-top:22px"><h3>Riwayat</h3><div id="hist" class="small" style="margin-top:10px"></div></section>
+  </section>
+  <section id="simQuiz"></section>
+</div></main>
+
+<style>
+.cbt{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px}
+.cbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.timer{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:32px;font-variant-numeric:tabular-nums;color:var(--coT)}.timer.low{color:var(--acc)}
+.qtxt{font-size:17.5px;margin:4px 0 14px}.qtopic{font-size:14px;color:var(--mut)}
+.choice{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;min-height:48px;font-size:16px}
+.choice b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font-size:14px}
+.choice.sel{border-color:var(--co)}.choice.sel b{background:var(--co);border-color:var(--co);color:#fff}
+.choice.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}.choice.wrong{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.choice:disabled{cursor:default;color:var(--ink)}
+.sure{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0}.sure label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}.sure input{width:20px;height:20px}
+.navq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.navq button{min-height:42px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.navq .ans{background:var(--co);border-color:var(--co);color:#fff}.navq .rag{background:var(--rg);border-color:var(--rg);color:#1a1200}.navq .cur{outline:3px solid var(--acc);outline-offset:1px}
+.navq .ok{background:var(--ok);border-color:var(--ok);color:#fff}.navq .no{background:var(--acc);border-color:var(--acc);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--mut);margin:10px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.expl{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--co2);font-size:15.5px}
+.score{display:flex;flex-wrap:wrap;gap:24px;align-items:center}.score .big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:clamp(56px,10vw,88px);line-height:1;color:var(--coT)}
+.bars{display:grid;gap:8px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px}
+.bar .tr{height:12px;border-radius:6px;background:var(--co2)}.bar i{display:block;height:100%;border-radius:6px;background:var(--co)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ritem{border-top:1px solid var(--line);padding:14px 0}
+.dlg{position:fixed;inset:0;background:rgb(5 10 30/.55);display:grid;place-items:center;padding:16px;z-index:9}.dlg .card{max-width:440px}
+@media(max-width:860px){.cbt{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 3em}.bar .tr{grid-column:1/-1;grid-row:2}}
+</style>
+<div class="dlg hide" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><h3 id="dlgT"></h3><p id="dlgP"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dlgNo" type="button">Kembali</button><button class="btn pri" id="dlgYes" type="button">Ya</button></div></div></div>
+
+<footer class="band small mut"><div class="wrap">Website latihan mandiri untuk persiapan Tes Akademik SMA Pradita Dirgantara. Semua soal dan pembahasan disusun sendiri (orisinal) mengikuti cakupan kisi-kisi resmi dan bab-bab bank soal persiapan; bukan soal tes asli. Progres tersimpan di browser perangkat ini.</div></footer>
+
+<script>
+/* Misi Pradita · IPA — 16 bab (Fisika 1–9, Biologi 10–14, Kimia 15–16). Cakupan mengikuti bab e-book persiapan + silabus IPA terbaru. Semua soal orisinal. */
+window.BAB = [
+{id:1, bid:"Fisika", nama:"Besaran, pengukuran & suhu", k:["7 besaran pokok SI: panjang (m), massa (kg), waktu (s), suhu (K), kuat arus (A), intensitas cahaya (cd), jumlah zat (mol).","Jangka sorong ketelitian 0,1 mm; mikrometer sekrup 0,01 mm; neraca untuk massa.","Dimensi: panjang [L], massa [M], waktu [T]. Gaya = [M][L][T]⁻²."],
+ r:["°C : °R : (°F − 32) : (K − 273) = 5 : 4 : 9 : 5","Termometer X: (X − Xbeku)/(Xdidih − Xbeku) = C/100","1 km/jam = 1/3,6 m/s","ρ = m/V"], j:"Konversi satuan dulu sebelum menghitung. 72 km/jam = 20 m/s, 1 L = 1.000 cm³.",
+ soal:[
+  {q:"Pasangan besaran pokok dan satuan SI yang benar adalah …", o:["massa – gram","suhu – celsius","waktu – jam","kuat arus – ampere","panjang – sentimeter"], a:3, p:"Satuan SI: massa kg, suhu kelvin, waktu sekon, panjang meter. Kuat arus – ampere sudah benar."},
+  {q:"Pada pengukuran dengan jangka sorong, skala utama menunjukkan 2,3 cm dan garis nonius ke-7 berimpit dengan skala utama (ketelitian 0,01 cm). Hasil pengukurannya adalah …", o:["2,07 cm","2,30 cm","2,37 cm","2,47 cm","3,00 cm"], a:2, p:"2,3 + 7 × 0,01 = 2,37 cm."},
+  {en:true, q:"A car moves at 72 km/h. What is its speed in m/s?", o:["7.2 m/s","12 m/s","20 m/s","36 m/s","259 m/s"], a:2, p:"72 : 3,6 = 20 m/s."},
+  {q:"Suhu 50 °C jika dinyatakan dalam skala Fahrenheit adalah …", o:["82 °F","90 °F","112 °F","122 °F","130 °F"], a:3, p:"F = 9/5 × 50 + 32 = 90 + 32 = 122 °F."},
+  {q:"Termometer X menunjukkan −10 °X saat es mencair dan 140 °X saat air mendidih. Suhu 40 °C sama dengan …", o:["30 °X","40 °X","50 °X","60 °X","70 °X"], a:2, p:"Rentang X = 150, rentang C = 100. X = −10 + 40 × 150/100 = −10 + 60 = 50 °X."},
+  {en:true, q:"What is the dimension of force?", o:["[M][L][T]⁻¹","[M][L][T]⁻²","[M][L]²[T]⁻²","[M][L]⁻¹[T]⁻²","[L][T]⁻²"], a:1, p:"F = m × a → [M] × [L][T]⁻² = [M][L][T]⁻²."},
+  {q:"Suhu sebuah kota tercatat 104 °F. Dalam skala Celsius suhu tersebut adalah …", o:["32 °C","36 °C","40 °C","45 °C","72 °C"], a:2, p:"C = 5/9 × (104 − 32) = 5/9 × 72 = 40 °C."},
+  {en:true, q:"A block measuring 2 cm × 3 cm × 5 cm has a mass of 54 g. What is its density?", o:["1.2 g/cm³","1.5 g/cm³","1.8 g/cm³","2.7 g/cm³","5.4 g/cm³"], a:2, p:"V = 30 cm³. ρ = 54/30 = 1,8 g/cm³."}
+ ]},
+{id:2, bid:"Fisika", nama:"Gerak & gaya", k:["GLB: kecepatan tetap (titik ketikan berjarak sama). GLBB: percepatan tetap (jarak titik makin lebar/sempit).","Hukum Newton I (kelembaman), II (ΣF = m a), III (aksi = −reaksi, bekerja pada dua benda berbeda).","Massa tetap di mana pun; berat w = m g berubah sesuai gravitasi."],
+ r:["s = v t","v = v₀ + a t;  s = v₀ t + ½ a t²;  v² = v₀² + 2 a s","Kecepatan rata-rata = jarak total / waktu total","ΣF = m a;  w = m g"], j:"Kecepatan rata-rata BUKAN rata-rata dua kecepatan. Hitung waktu tiap bagian dulu.",
+ soal:[
+  {q:"Sepeda bergerak lurus beraturan dengan kecepatan 5 m/s selama 2 menit. Jarak yang ditempuh adalah …", o:["10 m","100 m","300 m","600 m","1.000 m"], a:3, p:"2 menit = 120 s. s = 5 × 120 = 600 m."},
+  {q:"Mobil yang melaju 10 m/s direm dengan perlambatan tetap hingga berhenti dalam 4 s. Jarak pengereman adalah …", o:["10 m","20 m","25 m","40 m","50 m"], a:1, p:"a = −10/4 = −2,5 m/s². s = 10 × 4 − ½ × 2,5 × 16 = 40 − 20 = 20 m."},
+  {en:true, q:"A ticker tape shows dots that are equally spaced. What type of motion does it show?", o:["Uniformly accelerated motion","Uniformly decelerated motion","Uniform (constant velocity) motion","Circular motion","The object is at rest"], a:2, p:"Jarak antartitik sama dalam selang waktu sama → kecepatan tetap (GLB)."},
+  {q:"Benda bermassa 4 kg ditarik gaya 20 N ke kanan dan 8 N ke kiri. Percepatan benda adalah …", o:["2 m/s²","3 m/s²","5 m/s²","7 m/s²","12 m/s²"], a:1, p:"ΣF = 20 − 8 = 12 N. a = 12/4 = 3 m/s² ke kanan."},
+  {q:"Astronot bermassa 60 kg pergi ke Bulan (g Bulan = 1/6 g Bumi, g Bumi = 10 m/s²). Berat astronot di Bulan adalah …", o:["10 N","60 N","100 N","360 N","600 N"], a:2, p:"Massa tetap 60 kg. w = 60 × 10/6 = 100 N."},
+  {q:"Contoh peristiwa yang sesuai dengan hukum III Newton adalah …", o:["penumpang terdorong ke depan saat bus direm","perahu bergerak maju saat dayung mendorong air ke belakang","bola menggelinding makin lambat di rumput","mobil bermassa besar sulit dipercepat","buah jatuh dari pohon"], a:1, p:"Aksi: dayung mendorong air ke belakang; reaksi: air mendorong dayung (perahu) ke depan."},
+  {en:true, q:"A car travels 30 km at 60 km/h and then another 30 km at 30 km/h. What is its average speed?", o:["35 km/h","40 km/h","45 km/h","50 km/h","90 km/h"], a:1, p:"Waktu = 0,5 jam + 1 jam = 1,5 jam. Kecepatan rata-rata = 60 km / 1,5 jam = 40 km/jam."},
+  {q:"Penumpang bus terdorong ke depan saat bus mengerem mendadak. Peristiwa ini sesuai dengan …", o:["hukum I Newton (kelembaman)","hukum II Newton","hukum III Newton","hukum Pascal","hukum Archimedes"], a:0, p:"Tubuh cenderung mempertahankan keadaan geraknya (inersia) saat bus berhenti."}
+ ]},
+{id:3, bid:"Fisika", nama:"Usaha, energi & pesawat sederhana", k:["Usaha W = F × s (gaya searah perpindahan). Jika tidak berpindah, usaha nol.","Energi mekanik = Ep + Ek, kekal tanpa gesekan.","Pesawat sederhana memperkecil gaya, bukan usaha: tuas, katrol, bidang miring, roda berporos."],
+ r:["Ep = m g h;  Ek = ½ m v²;  P = W/t","Tuas: w × lb = F × lk;  KM = w/F = lk/lb","Katrol tetap KM 1; katrol bergerak KM 2; takal KM = jumlah tali penopang","Bidang miring: KM = s/h"], j:"Jenis tuas: I (titik tumpu di tengah: gunting, linggis), II (beban di tengah: gerobak, pemecah kemiri), III (kuasa di tengah: pinset, sekop).",
+ soal:[
+  {q:"Gaya 50 N memindahkan meja sejauh 4 m searah gaya. Usaha yang dilakukan adalah …", o:["12,5 J","46 J","54 J","200 J","2.000 J"], a:3, p:"W = 50 × 4 = 200 J."},
+  {q:"Linggis dipakai mengangkat batu 600 N. Lengan beban 0,5 m dan lengan kuasa 2 m. Gaya kuasa yang diperlukan adalah …", o:["75 N","150 N","240 N","300 N","2.400 N"], a:1, p:"600 × 0,5 = F × 2 → F = 150 N (KM = 4)."},
+  {q:"Beban 400 N diangkat menggunakan sebuah katrol bergerak tunggal. Gaya minimal yang diperlukan adalah …", o:["100 N","200 N","400 N","800 N","40 N"], a:1, p:"Katrol bergerak KM = 2 → F = 400/2 = 200 N."},
+  {q:"Peti 1.000 N didorong ke atas truk lewat papan miring sepanjang 5 m dengan ketinggian bak 1 m. Gaya dorong minimal (tanpa gesekan) adalah …", o:["100 N","200 N","250 N","500 N","5.000 N"], a:1, p:"KM = 5/1 = 5 → F = 1.000/5 = 200 N."},
+  {en:true, q:"What is the correct energy change in a hydroelectric power plant?", o:["Electrical → kinetic → potential","Potential → kinetic → electrical","Chemical → heat → electrical","Kinetic → chemical → electrical","Heat → kinetic → electrical"], a:1, p:"Air di bendungan (energi potensial) jatuh (kinetik) memutar turbin-generator (listrik)."},
+  {q:"Pompa mengangkat 300 kg air setinggi 10 m dalam 1 menit (g = 10 m/s²). Daya pompa adalah …", o:["50 W","300 W","500 W","3.000 W","30.000 W"], a:2, p:"W = 300 × 10 × 10 = 30.000 J. P = 30.000/60 = 500 W."},
+  {q:"Jika kecepatan sebuah mobil menjadi 2 kali semula, energi kinetiknya menjadi …", o:["½ kali","sama","2 kali","4 kali","8 kali"], a:3, p:"Ek ∝ v² → (2)² = 4 kali."},
+  {en:true, q:"Which tool is a first-class lever (the fulcrum is between the load and the effort)?", o:["Wheelbarrow","Tweezers","Nutcracker","Scissors","Fishing rod"], a:3, p:"Gunting: titik tumpu di tengah (tuas jenis I). Gerobak & pemecah kemiri jenis II; pinset & pancing jenis III."}
+ ]},
+{id:4, bid:"Fisika", nama:"Kalor & pemuaian", k:["Kalor berpindah dari suhu tinggi ke rendah: konduksi (zat padat), konveksi (aliran zat cair/gas), radiasi (tanpa medium).","Saat berubah wujud, suhu tetap; kalor dipakai untuk mengubah wujud (kalor laten).","Benda dengan kalor jenis kecil cepat panas dan cepat dingin."],
+ r:["Q = m c ΔT;  Q = m L","Asas Black: Q lepas = Q terima","ΔL = L₀ α ΔT;  ΔV = V₀ γ ΔT (γ = 3α)"], j:"Air: c = 4.200 J/kg°C; es: c = 2.100 J/kg°C; kalor lebur es 336.000 J/kg.",
+ soal:[
+  {q:"Kalor yang diperlukan untuk memanaskan 2 kg air dari 25 °C menjadi 75 °C adalah … (c air = 4.200 J/kg°C)", o:["210 kJ","252 kJ","420 kJ","630 kJ","840 kJ"], a:2, p:"Q = 2 × 4.200 × 50 = 420.000 J = 420 kJ."},
+  {q:"1 kg air bersuhu 90 °C dicampur dengan 2 kg air bersuhu 30 °C. Suhu akhir campuran adalah …", o:["40 °C","45 °C","50 °C","55 °C","60 °C"], a:2, p:"1(90 − T) = 2(T − 30) → 90 + 60 = 3T → T = 50 °C."},
+  {q:"Kalor yang diperlukan untuk meleburkan seluruh 200 g es bersuhu 0 °C (kalor lebur 336 J/g) adalah …", o:["1.680 J","16.800 J","33.600 J","67.200 J","336.000 J"], a:3, p:"Q = m L = 200 × 336 = 67.200 J."},
+  {q:"Angin laut bertiup pada siang hari karena …", o:["laut lebih cepat panas daripada daratan","daratan lebih cepat panas sehingga udara di atasnya naik dan digantikan udara dari laut","tekanan udara di daratan lebih tinggi","terjadi radiasi dari laut","bumi berotasi"], a:1, p:"Daratan (kalor jenis kecil) cepat panas → udara di atas darat memuai naik, udara laut bergerak ke darat (konveksi)."},
+  {en:true, q:"Why does a thermos flask have a double glass wall with a vacuum between the walls?", o:["To increase heat radiation","To reduce heat transfer by conduction and convection","To make the flask lighter","To speed up cooling","To absorb heat from outside"], a:1, p:"Ruang hampa tidak menghantarkan kalor secara konduksi maupun konveksi; dinding mengilap mengurangi radiasi."},
+  {q:"Rel baja sepanjang 10 m (α = 1,1 × 10⁻⁵ /°C) mengalami kenaikan suhu 30 °C. Pertambahan panjangnya adalah …", o:["0,33 mm","1,1 mm","3,3 mm","33 mm","330 mm"], a:2, p:"ΔL = 10 × 1,1 × 10⁻⁵ × 30 = 3,3 × 10⁻³ m = 3,3 mm."},
+  {en:true, q:"While ice is melting at 0 °C, its temperature stays constant even though heat is added. Why?", o:["The heat escapes to the air","The heat is used to change the state from solid to liquid","Ice cannot absorb heat","The thermometer is broken","The heat lowers the pressure"], a:1, p:"Kalor laten dipakai untuk memutus ikatan antarpartikel (mengubah wujud), bukan menaikkan suhu."},
+  {q:"Logam dan air bermassa sama diberi kalor yang sama. Suhu logam naik lebih cepat karena …", o:["massa jenis logam lebih besar","kalor jenis logam lebih kecil","logam menyerap radiasi","titik lebur logam tinggi","logam isolator"], a:1, p:"ΔT = Q/(m c). Kalor jenis kecil → kenaikan suhu besar."}
+ ]},
+{id:5, bid:"Fisika", nama:"Tekanan & fluida", k:["Tekanan zat padat: makin kecil luas bidang tekan, makin besar tekanan.","Tekanan hidrostatis bergantung pada kedalaman (dari permukaan) dan massa jenis zat cair.","Hukum Pascal: tekanan diteruskan sama besar ke segala arah. Hukum Archimedes: gaya apung = berat zat cair yang dipindahkan.","Tekanan udara turun ±1 cmHg setiap naik 100 m."],
+ r:["P = F/A","Ph = ρ g h","F₁/A₁ = F₂/A₂","Fa = ρ g V tercelup","Terapung: ρbenda/ρcair = Vtercelup/Vtotal","Boyle: P₁V₁ = P₂V₂","Pipa U: ρ₁h₁ = ρ₂h₂"], j:"Terapung ρbenda < ρcair; melayang =; tenggelam >.",
+ soal:[
+  {q:"Balok seberat 120 N diletakkan di lantai dengan alas 0,2 m × 0,3 m. Tekanan balok pada lantai adalah …", o:["200 Pa","600 Pa","2.000 Pa","7.200 Pa","24 Pa"], a:2, p:"A = 0,06 m². P = 120/0,06 = 2.000 Pa."},
+  {q:"Tekanan hidrostatis pada kedalaman 80 cm di dalam minyak (ρ = 800 kg/m³, g = 10 m/s²) adalah …", o:["640 Pa","6.400 Pa","8.000 Pa","64.000 Pa","800 Pa"], a:1, p:"Ph = 800 × 10 × 0,8 = 6.400 Pa."},
+  {q:"Dongkrak hidrolik memiliki pengisap kecil 20 cm² dan pengisap besar 500 cm². Gaya 40 N pada pengisap kecil dapat mengangkat beban …", o:["16 N","200 N","800 N","1.000 N","2.000 N"], a:3, p:"F₂ = 40 × 500/20 = 1.000 N."},
+  {en:true, q:"A wooden block floats in water with 3/5 of its volume submerged. What is the density of the wood? (ρ water = 1,000 kg/m³)", o:["400 kg/m³","500 kg/m³","600 kg/m³","750 kg/m³","1,667 kg/m³"], a:2, p:"ρbenda = (3/5) × 1.000 = 600 kg/m³."},
+  {q:"Kapal laut dari baja dapat terapung karena …", o:["baja lebih ringan dari air","massa jenis rata-rata kapal (termasuk rongga udara) lebih kecil dari air laut","tekanan udara mendorong kapal","gaya apung lebih kecil dari berat kapal","kapal bergerak cepat"], a:1, p:"Rongga berisi udara membuat volume besar sehingga massa jenis rata-rata kapal < massa jenis air."},
+  {q:"Gas dalam ruang tertutup bervolume 6 L bertekanan 2 atm. Jika volumenya dimampatkan menjadi 3 L pada suhu tetap, tekanannya menjadi …", o:["1 atm","3 atm","4 atm","6 atm","12 atm"], a:2, p:"P₁V₁ = P₂V₂ → 2 × 6 = P₂ × 3 → P₂ = 4 atm."},
+  {en:true, q:"Why do mountain climbers find it harder to breathe at high altitude?", o:["The air is warmer","The air pressure is lower, so less oxygen enters the lungs with each breath","There is more carbon dioxide","The air pressure is higher","Gravity is stronger"], a:1, p:"Makin tinggi, tekanan udara makin rendah sehingga kadar oksigen per tarikan napas berkurang."},
+  {q:"Pipa U berisi air dan minyak (ρ minyak = 800 kg/m³). Tinggi kolom minyak 10 cm di atas batas kedua zat. Tinggi kolom air dari batas yang sama adalah …", o:["6 cm","8 cm","10 cm","12,5 cm","80 cm"], a:1, p:"ρ₁h₁ = ρ₂h₂ → 800 × 10 = 1.000 × h → h = 8 cm."}
+ ]},
+{id:6, bid:"Fisika", nama:"Getaran, gelombang & bunyi", k:["Gelombang transversal (tali, cahaya): arah getar ⊥ arah rambat. Longitudinal (bunyi, pegas): sejajar.","Tinggi nada ditentukan frekuensi; kuat bunyi ditentukan amplitudo.","Infrasonik < 20 Hz, audiosonik 20–20.000 Hz, ultrasonik > 20.000 Hz.","Resonansi: ikut bergetarnya benda karena frekuensi sama."],
+ r:["f = n/t;  T = t/n = 1/f","v = λ f = λ/T","Bunyi pantul: d = v t / 2"], j:"1 gelombang transversal = 1 bukit + 1 lembah. Jarak bukit ke bukit berurutan = 1 λ.",
+ soal:[
+  {q:"Bandul melakukan 60 getaran dalam 15 sekon. Periode getarannya adalah …", o:["0,25 s","0,5 s","2 s","4 s","900 s"], a:0, p:"T = 15/60 = 0,25 s (frekuensi 4 Hz)."},
+  {q:"Gelombang dengan panjang gelombang 2 m dan frekuensi 5 Hz memiliki cepat rambat …", o:["0,4 m/s","2,5 m/s","7 m/s","10 m/s","20 m/s"], a:3, p:"v = 2 × 5 = 10 m/s."},
+  {en:true, q:"Which of the following is an example of a longitudinal wave?", o:["Light wave","Wave on a rope","Sound wave","Water surface wave","Radio wave"], a:2, p:"Bunyi merambat sebagai rapatan dan renggangan (longitudinal)."},
+  {q:"Anak berteriak di depan tebing dan mendengar gema 1,5 s kemudian. Jika cepat rambat bunyi 340 m/s, jarak anak ke tebing adalah …", o:["113 m","226 m","255 m","510 m","680 m"], a:2, p:"d = 340 × 1,5 / 2 = 255 m."},
+  {q:"Dua garpu tala berfrekuensi sama. Satu dipukul, yang lain ikut bergetar. Peristiwa ini disebut …", o:["interferensi","resonansi","difraksi","refleksi","Doppler"], a:1, p:"Resonansi: ikut bergetar karena frekuensinya sama."},
+  {q:"Tinggi rendahnya nada bunyi ditentukan oleh … dan kuat lemahnya bunyi ditentukan oleh …", o:["amplitudo; frekuensi","frekuensi; amplitudo","cepat rambat; frekuensi","panjang gelombang; medium","medium; amplitudo"], a:1, p:"Nada ↔ frekuensi; kuat bunyi ↔ amplitudo."},
+  {en:true, q:"Bats find their way in the dark using sound waves with frequencies of …", o:["below 20 Hz (infrasonic)","20–20,000 Hz (audible)","above 20,000 Hz (ultrasonic)","exactly 20 Hz","0 Hz"], a:2, p:"Kelelawar memakai ultrasonik untuk ekolokasi."},
+  {q:"Jarak dua puncak gelombang berurutan 40 cm. Dalam 2 s terbentuk 10 gelombang. Cepat rambat gelombang adalah …", o:["0,8 m/s","2 m/s","4 m/s","8 m/s","20 m/s"], a:1, p:"λ = 0,4 m, f = 10/2 = 5 Hz. v = 0,4 × 5 = 2 m/s."}
+ ]},
+{id:7, bid:"Fisika", nama:"Cahaya & alat optik", k:["Cermin cekung (f +), cermin cembung (f −, bayangan selalu maya, tegak, diperkecil).","Lensa cembung (+) mengumpulkan cahaya; lensa cekung (−) menyebarkan.","Miopi (rabun jauh) → kacamata cekung; hipermetropi (rabun dekat) → kacamata cembung.","Pembiasan: cahaya berubah arah karena berubah kecepatan saat pindah medium."],
+ r:["1/f = 1/s + 1/s';  M = |s'/s|","P = 100/f (f dalam cm) dioptri","Miopi: P = −100/PR","Hipermetropi: P = 4 − 100/PP","Dua cermin datar bersudut α: n = 360/α − 1","Lup (berakomodasi maksimum): M = 25/f + 1"], j:"s' positif → nyata & terbalik; s' negatif → maya & tegak.",
+ soal:[
+  {q:"Benda diletakkan 15 cm di depan cermin cekung yang berjarak fokus 10 cm. Jarak bayangan dari cermin adalah …", o:["6 cm","10 cm","25 cm","30 cm","−30 cm"], a:3, p:"1/s' = 1/10 − 1/15 = 1/30 → s' = 30 cm (nyata, terbalik, diperbesar 2 kali)."},
+  {q:"Kaca spion kendaraan memakai cermin cembung karena bayangannya …", o:["nyata dan diperbesar","maya, tegak, diperkecil sehingga medan pandang luas","nyata dan terbalik","maya dan diperbesar","sama besar dengan benda"], a:1, p:"Cermin cembung selalu menghasilkan bayangan maya, tegak, diperkecil dengan jangkauan pandang luas."},
+  {q:"Kekuatan lensa cembung yang berjarak fokus 20 cm adalah …", o:["+0,2 D","+2 D","+5 D","−5 D","+20 D"], a:2, p:"P = 100/20 = +5 dioptri."},
+  {q:"Seorang penderita miopi memiliki titik jauh 50 cm. Kekuatan kacamata yang diperlukan adalah …", o:["−0,5 D","−2 D","+2 D","−5 D","+0,5 D"], a:1, p:"P = −100/50 = −2 dioptri (lensa cekung)."},
+  {q:"Titik dekat mata seseorang 50 cm. Agar dapat membaca pada jarak 25 cm, ia memerlukan kacamata berkekuatan …", o:["+1 D","+2 D","−2 D","+4 D","+0,5 D"], a:1, p:"Hipermetropi: P = 4 − 100/50 = 2 dioptri (lensa cembung)."},
+  {en:true, q:"A pencil placed in a glass of water looks bent at the water surface. This happens because of …", o:["reflection","refraction","dispersion","diffraction","absorption"], a:1, p:"Pembiasan: cahaya berubah arah saat pindah dari air ke udara."},
+  {q:"Dua cermin datar membentuk sudut 60°. Banyak bayangan benda yang terbentuk adalah …", o:["3","4","5","6","7"], a:2, p:"n = 360/60 − 1 = 5."},
+  {en:true, q:"A magnifying glass forms a virtual, upright, enlarged image. Which statement is correct?", o:["It uses a concave lens","It uses a convex lens with the object placed within its focal length","It uses a plane mirror","The object is placed beyond 2F","It uses a convex mirror"], a:1, p:"Lup = lensa cembung, benda diletakkan di antara lensa dan titik fokus."}
+ ]},
+{id:8, bid:"Fisika", nama:"Listrik & kemagnetan", k:["Benda bermuatan negatif = kelebihan elektron. Penggaris plastik digosok kain wol → elektron pindah ke plastik (plastik −).","Seri: arus sama, tegangan terbagi. Paralel: tegangan sama, arus terbagi.","Magnet dibuat dengan menggosok, induksi, atau arus listrik (elektromagnet). Ujung akhir gosokan berkutub berlawanan dengan kutub penggosok.","Induksi elektromagnetik: perubahan medan magnet menimbulkan GGL (generator, trafo)."],
+ r:["Q = I t;  V = I R;  R = ρL/A","Seri: R = R₁ + R₂ + …;  Paralel: 1/R = 1/R₁ + 1/R₂ + …","P = V I = V²/R;  W = P t","Biaya = kWh × tarif","Trafo: Vs/Vp = Ns/Np = Ip/Is;  η = Ps/Pp × 100%"], j:"Elektromagnet makin kuat jika lilitan ditambah, arus diperbesar, dan memakai inti besi lunak.",
+ soal:[
+  {q:"Penggaris plastik digosok dengan kain wol sehingga penggaris bermuatan negatif. Hal ini terjadi karena …", o:["proton berpindah dari penggaris ke wol","elektron berpindah dari wol ke penggaris","elektron berpindah dari penggaris ke wol","proton berpindah dari wol ke penggaris","neutron berpindah ke penggaris"], a:1, p:"Hanya elektron yang berpindah. Penggaris menerima elektron → negatif."},
+  {q:"Arus 2 A mengalir dalam kawat selama 1 menit. Muatan listrik yang mengalir adalah …", o:["2 C","30 C","60 C","120 C","240 C"], a:3, p:"Q = I t = 2 × 60 = 120 C."},
+  {q:"Hambatan 2 Ω, 4 Ω, dan 6 Ω dirangkai seri dengan sumber 24 V. Tegangan pada hambatan 4 Ω adalah …", o:["4 V","6 V","8 V","12 V","16 V"], a:2, p:"R total = 12 Ω, I = 2 A. V₄ = 2 × 4 = 8 V."},
+  {q:"Hambatan 6 Ω dan 3 Ω dirangkai paralel dan dihubungkan ke sumber 12 V. Kuat arus total adalah …", o:["1,33 A","2 A","4 A","6 A","8 A"], a:3, p:"R paralel = 2 Ω. I = 12/2 = 6 A."},
+  {en:true, q:"A lamp is rated 220 V, 100 W. What is its resistance when working normally?", o:["2.2 Ω","48.4 Ω","220 Ω","484 Ω","22,000 Ω"], a:3, p:"R = V²/P = 48.400/100 = 484 Ω."},
+  {q:"Lima lampu 20 W menyala 10 jam setiap hari selama 30 hari. Jika tarif Rp1.500/kWh, biaya yang dibayar adalah …", o:["Rp4.500","Rp9.000","Rp30.000","Rp45.000","Rp90.000"], a:3, p:"Energi = 5 × 20 × 10 × 30 = 30.000 Wh = 30 kWh. Biaya = 30 × 1.500 = Rp45.000."},
+  {q:"Batang besi AB digosok dengan kutub utara magnet dari A ke B searah berulang-ulang. Kutub yang terbentuk adalah …", o:["A kutub utara, B kutub selatan","A kutub selatan, B kutub utara","A dan B kutub utara","A dan B kutub selatan","tidak terbentuk kutub"], a:0, p:"Ujung akhir gosokan (B) berkutub berlawanan dengan kutub penggosok → B selatan, A utara."},
+  {q:"Cara yang TIDAK memperkuat elektromagnet adalah …", o:["menambah jumlah lilitan","memperbesar arus listrik","memakai inti besi lunak","mengganti inti besi dengan kayu","memperbesar tegangan sumber"], a:3, p:"Kayu bukan bahan magnetik sehingga medan magnet justru melemah."},
+  {q:"Trafo memiliki 500 lilitan primer dan 2.000 lilitan sekunder. Jika tegangan primer 110 V, tegangan sekundernya adalah …", o:["27,5 V","220 V","440 V","550 V","2.200 V"], a:2, p:"Vs = 110 × 2.000/500 = 440 V (trafo step-up)."},
+  {en:true, q:"A generator produces electricity based on the principle of …", o:["static electricity","electromagnetic induction","thermal expansion","refraction","chemical reaction"], a:1, p:"Kumparan berputar dalam medan magnet → perubahan fluks → GGL induksi."}
+ ]},
+{id:9, bid:"Fisika", nama:"Bumi & tata surya (IPBA)", k:["Rotasi bumi → siang-malam, perbedaan waktu, gerak semu harian matahari.","Revolusi bumi → pergantian musim, gerak semu tahunan matahari, tahun kabisat.","Gerhana matahari: bulan di antara matahari dan bumi (bulan baru). Gerhana bulan: bumi di tengah (purnama).","Lapisan atmosfer: troposfer (cuaca), stratosfer (ozon), mesosfer (meteor terbakar), termosfer, eksosfer."],
+ r:["Selisih 15° bujur = 1 jam (ke timur lebih cepat)","Planet dalam: Merkurius, Venus, Bumi, Mars; sabuk asteroid; planet luar: Jupiter, Saturnus, Uranus, Neptunus"], j:"Lapisan bumi: kerak → mantel → inti luar (cair) → inti dalam (padat).",
+ soal:[
+  {q:"Planet terbesar dalam tata surya adalah …", o:["Saturnus","Jupiter","Uranus","Neptunus","Bumi"], a:1, p:"Jupiter adalah planet terbesar."},
+  {q:"Peristiwa yang disebabkan oleh revolusi bumi adalah …", o:["siang dan malam","perbedaan waktu antartempat","gerak semu harian matahari","pergantian musim","pembelokan arah angin"], a:3, p:"Pergantian musim terjadi karena revolusi bumi dengan sumbu yang miring."},
+  {q:"Kota A berada di 105° BT dan kota B di 135° BT. Saat di kota A pukul 07.00, waktu di kota B adalah …", o:["05.00","07.00","08.00","09.00","10.00"], a:3, p:"Selisih 30° = 2 jam. B lebih timur → lebih cepat: 09.00."},
+  {q:"Gerhana bulan terjadi ketika …", o:["bulan berada di antara matahari dan bumi saat bulan baru","bumi berada di antara matahari dan bulan saat bulan purnama","matahari berada di antara bumi dan bulan","bulan berada di belakang matahari","bumi dan bulan bersinggungan"], a:1, p:"Bayangan bumi menutupi bulan purnama."},
+  {q:"Lapisan atmosfer yang mengandung ozon pelindung sinar ultraviolet adalah …", o:["troposfer","stratosfer","mesosfer","termosfer","eksosfer"], a:1, p:"Lapisan ozon berada di stratosfer."},
+  {en:true, q:"Why does the Moon appear to have phases?", o:["Earth's shadow covers different parts of the Moon","Different portions of the Moon's sunlit half are visible from Earth as it orbits","The Moon produces its own light","Clouds block part of the Moon","The Moon changes its shape"], a:1, p:"Fase bulan terjadi karena bagian bulan yang tersinari matahari terlihat berbeda dari bumi selama bulan mengorbit."},
+  {q:"Pasang naik tertinggi (pasang purnama) terjadi pada saat …", o:["bulan kuartal pertama","bulan kuartal ketiga","bulan baru dan bulan purnama","bulan sabit saja","siang hari saja"], a:2, p:"Saat bulan baru dan purnama, matahari-bumi-bulan segaris sehingga gaya tariknya saling menguatkan."},
+  {en:true, q:"Which layer of the Earth is liquid?", o:["Crust","Upper mantle","Outer core","Inner core","Lithosphere"], a:2, p:"Inti luar bumi berwujud cair; inti dalam padat."}
+ ]},
+{id:10, bid:"Biologi", nama:"Ciri, klasifikasi & organisasi kehidupan", k:["Ciri makhluk hidup: bernapas, bergerak, tumbuh (bertambah ukuran, tidak dapat kembali), berkembang biak, iritabilitas, makan, ekskresi.","5 kingdom: Monera (prokariot), Protista, Fungi (dinding sel kitin, tidak berklorofil), Plantae, Animalia.","Organisasi: sel → jaringan → organ → sistem organ → organisme."],
+ r:["Takson: kingdom – filum/divisio – kelas – ordo – famili – genus – spesies","Sel tumbuhan: dinding sel, kloroplas, vakuola besar. Sel hewan: sentriol, tanpa dinding sel"], j:"Satu genus pasti satu famili, tetapi satu famili belum tentu satu genus.",
+ soal:[
+  {q:"Daun putri malu menutup ketika disentuh. Ciri makhluk hidup yang ditunjukkan adalah …", o:["bergerak aktif","tumbuh","iritabilitas (peka rangsang)","bernapas","ekskresi"], a:2, p:"Menanggapi rangsang sentuhan = iritabilitas."},
+  {q:"Kelelawar dapat terbang, tetapi digolongkan ke dalam kelas …", o:["Aves","Mammalia","Reptilia","Insecta","Amphibia"], a:1, p:"Kelelawar menyusui anaknya dan berambut → mamalia."},
+  {q:"Organisme tidak berklorofil, dinding selnya mengandung kitin, dan berkembang biak dengan spora termasuk kingdom …", o:["Monera","Protista","Fungi","Plantae","Animalia"], a:2, p:"Ciri jamur (Fungi)."},
+  {en:true, q:"Which organism is a prokaryote?", o:["Mushroom","Amoeba","Bacteria","Moss","Yeast"], a:2, p:"Bakteri tidak memiliki membran inti (prokariot)."},
+  {q:"Kucing (<i>Felis catus</i>) dan kucing liar (<i>Felis silvestris</i>). Pernyataan yang benar adalah …", o:["keduanya satu spesies","keduanya satu genus sehingga juga satu famili","keduanya berbeda famili","keduanya berbeda ordo","keduanya hanya satu kingdom"], a:1, p:"Nama genus sama (<i>Felis</i>) → satu genus, otomatis satu famili, ordo, kelas, dan seterusnya."},
+  {q:"Yang termasuk tingkat organ adalah …", o:["otot","darah","lambung","sel saraf","epidermis"], a:2, p:"Lambung tersusun atas beberapa jaringan → organ. Otot, darah, epidermis = jaringan."},
+  {en:true, q:"In which organelle does photosynthesis take place?", o:["Mitochondrion","Ribosome","Chloroplast","Nucleus","Vacuole"], a:2, p:"Kloroplas mengandung klorofil untuk fotosintesis."},
+  {q:"Bagian yang dimiliki sel tumbuhan tetapi TIDAK dimiliki sel hewan adalah …", o:["membran sel","dinding sel","mitokondria","inti sel","ribosom"], a:1, p:"Dinding sel (dari selulosa) hanya ada pada sel tumbuhan."}
+ ]},
+{id:11, bid:"Biologi", nama:"Ekologi, pencemaran & kependudukan", k:["Individu → populasi (sejenis) → komunitas → ekosistem → biosfer.","Rantai makanan: produsen → konsumen I → konsumen II → …; dekomposer menguraikan sisa organisme.","Hanya ±10% energi berpindah ke tingkat trofik berikutnya.","Pencemaran: eutrofikasi (pupuk), hujan asam (SO₂, NOₓ), pemanasan global (CO₂, metana), CO dari kendaraan."],
+ r:["Kepadatan penduduk = jumlah penduduk / luas wilayah","Simbiosis: mutualisme (+,+), komensalisme (+,0), parasitisme (+,−)"], j:"Konsumen tingkat II = pemakan konsumen tingkat I (bisa lebih dari satu organisme di jaring makanan).",
+ soal:[
+  {q:"Pada jaring makanan: rumput → belalang → katak → ular → elang dan rumput → ulat → burung → elang, organisme yang berperan sebagai konsumen tingkat II adalah …", o:["belalang dan ulat","katak dan burung","ular dan burung","katak dan ular","elang"], a:1, p:"Katak memakan belalang dan burung memakan ulat (konsumen I) → konsumen II."},
+  {q:"Produsen dalam suatu ekosistem menyimpan energi 10.000 kJ. Energi yang diperkirakan sampai ke konsumen tingkat II adalah …", o:["10 kJ","100 kJ","1.000 kJ","5.000 kJ","10.000 kJ"], a:1, p:"10% tiap tingkat: konsumen I ±1.000 kJ, konsumen II ±100 kJ."},
+  {q:"Flagellata di dalam usus rayap membantu mencerna selulosa dan mendapat makanan. Hubungan ini disebut …", o:["parasitisme","komensalisme","mutualisme","predasi","kompetisi"], a:2, p:"Keduanya untung → mutualisme."},
+  {en:true, q:"Excess fertilizer washed into a lake causes algae to grow rapidly, and then fish die from lack of oxygen. This process is called …", o:["acid rain","eutrophication","global warming","biomagnification","ozone depletion"], a:1, p:"Eutrofikasi: penyuburan berlebih oleh nutrien → ledakan alga → O₂ terlarut turun."},
+  {q:"Hujan asam terutama disebabkan oleh gas …", o:["O₂ dan N₂","SO₂ dan NOₓ","CO₂ dan H₂O","CH₄ dan O₃","He dan Ar"], a:1, p:"SO₂ dan NOₓ bereaksi dengan air membentuk asam sulfat dan asam nitrat."},
+  {q:"Peningkatan kadar CO₂ di atmosfer terutama menyebabkan …", o:["lubang ozon","pemanasan global (efek rumah kaca)","hujan asam","eutrofikasi","kabut fotokimia saja"], a:1, p:"CO₂ menahan panas di atmosfer → efek rumah kaca berlebih."},
+  {q:"Suatu kabupaten berpenduduk 2.400.000 jiwa dengan luas 800 km². Kepadatan penduduknya adalah …", o:["300 jiwa/km²","1.920 jiwa/km²","3.000 jiwa/km²","30.000 jiwa/km²","19.200 jiwa/km²"], a:2, p:"2.400.000 : 800 = 3.000 jiwa/km²."},
+  {en:true, q:"Which is a likely effect of rapid population growth?", o:["More forest area","Less demand for clean water","Less land available per person and more demand for food","Lower pollution levels","Fewer houses needed"], a:2, p:"Penduduk bertambah cepat → kebutuhan pangan, air, lahan meningkat, lahan per orang berkurang."}
+ ]},
+{id:12, bid:"Biologi", nama:"Sistem organ manusia & hewan", k:["Gerak: sendi peluru (bahu), engsel (siku, lutut), putar (leher), pelana (ibu jari). Otot antagonis: bisep–trisep.","Pencernaan: mulut (ptialin) → lambung (pepsin, HCl, renin) → usus halus (penyerapan, vili) → usus besar (penyerapan air).","Peredaran darah ganda tertutup pada manusia; ikan peredaran tunggal.","Pernapasan: pertukaran gas di alveolus. Ekskresi ginjal: filtrasi (glomerulus) → reabsorpsi → augmentasi.","Fertilisasi terjadi di tuba falopi (oviduk)."],
+ r:["Arteri: dari jantung, dinding tebal. Vena: ke jantung, berkatup","Keping darah (trombosit): pembekuan; sel darah putih: kekebalan; sel darah merah: angkut O₂"], j:"Arteri pulmonalis membawa darah kaya CO₂; vena pulmonalis membawa darah kaya O₂.",
+ soal:[
+  {q:"Hubungan antartulang pada bahu yang memungkinkan gerakan ke segala arah adalah …", o:["sendi engsel","sendi peluru","sendi putar","sendi pelana","sendi mati"], a:1, p:"Sendi peluru (bahu, pangkal paha) → gerak ke segala arah."},
+  {q:"Saat lengan bawah ditekuk (fleksi), keadaan otot yang benar adalah …", o:["bisep relaksasi, trisep kontraksi","bisep kontraksi, trisep relaksasi","keduanya kontraksi","keduanya relaksasi","hanya trisep yang bekerja"], a:1, p:"Otot antagonis: bisep berkontraksi, trisep berelaksasi saat menekuk."},
+  {q:"Enzim ptialin di mulut berfungsi mengubah …", o:["protein menjadi pepton","amilum menjadi maltosa","lemak menjadi asam lemak","maltosa menjadi glukosa","kasein menjadi parakasein"], a:1, p:"Ptialin (amilase ludah): amilum → maltosa."},
+  {q:"Penyerapan sari makanan terutama terjadi di …", o:["lambung","usus halus","usus besar","kerongkongan","hati"], a:1, p:"Usus halus memiliki vili yang memperluas bidang penyerapan."},
+  {en:true, q:"Which blood component helps the blood to clot?", o:["Red blood cells","White blood cells","Platelets","Plasma water","Hemoglobin"], a:2, p:"Keping darah (trombosit) berperan dalam pembekuan darah."},
+  {q:"Ciri pembuluh vena adalah …", o:["membawa darah keluar dari jantung","dinding tebal dan elastis","memiliki katup di sepanjang pembuluh","denyut terasa","tekanan darah tinggi"], a:2, p:"Vena membawa darah ke jantung, dinding tipis, berkatup di sepanjang pembuluh."},
+  {q:"Pertukaran O₂ dan CO₂ dalam paru-paru terjadi di …", o:["trakea","bronkus","bronkiolus","alveolus","laring"], a:3, p:"Alveolus berdinding tipis dan dikelilingi kapiler darah."},
+  {en:true, q:"In the nephron, where does filtration of blood take place?", o:["Loop of Henle","Collecting duct","Glomerulus and Bowman's capsule","Distal tubule","Ureter"], a:2, p:"Filtrasi di glomerulus menghasilkan urin primer di kapsul Bowman."},
+  {q:"Pembuahan (fertilisasi) sel telur oleh sperma pada manusia terjadi di …", o:["ovarium","tuba falopi","rahim","vagina","serviks"], a:1, p:"Fertilisasi di tuba falopi; zigot kemudian menempel di dinding rahim."},
+  {q:"Pada ikan, darah hanya satu kali melewati jantung dalam satu kali peredaran. Sistem ini disebut …", o:["peredaran ganda","peredaran tunggal","peredaran terbuka","peredaran kecil","peredaran limfa"], a:1, p:"Ikan: jantung → insang → seluruh tubuh → jantung (peredaran tunggal)."}
+ ]},
+{id:13, bid:"Biologi", nama:"Tumbuhan: struktur, fotosintesis & reproduksi", k:["Jaringan daun: epidermis, palisade (fotosintesis utama), bunga karang, berkas pengangkut.","Xilem mengangkut air & mineral dari akar; floem mengangkut hasil fotosintesis.","Stomata dikendalikan sel penjaga; tempat pertukaran gas dan transpirasi.","Faktor fotosintesis: cahaya, CO₂, air, suhu, klorofil."],
+ r:["6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (cahaya + klorofil)","Ingenhousz: membuktikan O₂; Sachs: membuktikan amilum (uji iodin → biru kehitaman)"], j:"Reproduksi vegetatif alami: umbi lapis (bawang), geragih (stroberi), rizom (jahe), tunas (pisang), umbi batang (kentang).",
+ soal:[
+  {q:"Jaringan daun yang paling banyak mengandung kloroplas sehingga menjadi tempat utama fotosintesis adalah …", o:["epidermis","jaringan palisade","jaringan bunga karang","xilem","floem"], a:1, p:"Jaringan palisade (tiang) rapat dan kaya kloroplas."},
+  {q:"Jaringan yang mengangkut air dan mineral dari akar ke daun adalah …", o:["floem","xilem","kambium","epidermis","korteks"], a:1, p:"Xilem (pembuluh kayu)."},
+  {q:"Membuka dan menutupnya stomata diatur oleh …", o:["sel epidermis","sel penjaga","sel palisade","kutikula","xilem"], a:1, p:"Sel penjaga mengubah bentuk karena tekanan turgor."},
+  {q:"Daun yang sebagian ditutup kertas timah dijemur, lalu diuji dengan iodin. Bagian yang tertutup tidak berwarna biru kehitaman. Kesimpulannya …", o:["fotosintesis menghasilkan oksigen","fotosintesis memerlukan cahaya","fotosintesis memerlukan air","fotosintesis memerlukan CO₂","iodin merusak daun"], a:1, p:"Bagian tanpa cahaya tidak membentuk amilum → fotosintesis memerlukan cahaya (percobaan Sachs)."},
+  {en:true, q:"Which change will increase the rate of photosynthesis (up to a limit)?", o:["Reducing light intensity","Increasing carbon dioxide concentration","Removing water","Covering the leaves","Lowering the temperature to 0 °C"], a:1, p:"CO₂ adalah bahan baku fotosintesis; kadar lebih tinggi mempercepat laju sampai batas tertentu."},
+  {q:"Pasangan tumbuhan dan cara reproduksi vegetatif alaminya yang tepat adalah …", o:["bawang merah – geragih","stroberi – umbi lapis","jahe – rizom (akar tinggal)","kentang – tunas","pisang – umbi batang"], a:2, p:"Jahe: rizom. Bawang: umbi lapis; stroberi: geragih; kentang: umbi batang; pisang: tunas."},
+  {q:"Penyerbukan dengan bantuan angin (anemogami) terjadi pada tumbuhan …", o:["mawar","jagung","anggrek","melati","bunga matahari"], a:1, p:"Jagung dan padi: serbuk sari ringan, banyak, bunga tidak mencolok."},
+  {en:true, q:"What is transpiration?", o:["Absorption of water by roots","Loss of water vapour through the stomata","Transport of sugar in the phloem","Production of oxygen","Pollination by insects"], a:1, p:"Transpirasi = penguapan air dari tumbuhan, terutama lewat stomata."}
+ ]},
+{id:14, bid:"Biologi", nama:"Pewarisan sifat, bioteknologi & forensik", k:["Monohibrid dominan penuh F2 = 3 : 1; intermediat = 1 : 2 : 1. Dihibrid F2 = 9 : 3 : 3 : 1.","Golongan darah ABO: IA dan IB kodominan, i resesif.","Bioteknologi konvensional (fermentasi) vs modern (rekayasa genetika, kultur jaringan, kloning).","Forensik: sidik jari & DNA unik; DNA inti ada di sel berinti (akar rambut, darah putih, kulit)."],
+ r:["Tempe – Rhizopus; tapai – Saccharomyces; kecap – Aspergillus; yoghurt – Lactobacillus; nata – Acetobacter","Insulin rekayasa genetika diproduksi bakteri E. coli"], j:"Rambut tanpa akar hampir tidak mengandung DNA inti — sampel terbaik adalah akar rambut.",
+ soal:[
+  {q:"Bunga merah (MM) disilangkan dengan bunga putih (mm) menghasilkan F1 merah muda (intermediat). Persentase bunga merah muda pada F2 adalah …", o:["25%","50%","75%","100%","0%"], a:1, p:"F2 = MM : Mm : mm = 1 : 2 : 1 → merah muda (Mm) = 50%."},
+  {q:"Persilangan BbCc × BbCc (B dan C dominan penuh) menghasilkan keturunan yang menampakkan kedua sifat dominan sebanyak …", o:["1/16","3/16","6/16","9/16","12/16"], a:3, p:"Dihibrid 9 : 3 : 3 : 1 → kedua sifat dominan = 9/16."},
+  {q:"Ayah bergolongan darah A heterozigot (IAi) dan ibu B heterozigot (IBi). Kemungkinan anak bergolongan darah O adalah …", o:["0%","25%","50%","75%","100%"], a:1, p:"IAi × IBi → IAIB, IAi, IBi, ii masing-masing 25%. Golongan O (ii) = 25%."},
+  {en:true, q:"Tissue culture is mainly used to …", o:["produce many identical plants quickly","make tempe","kill pests","produce new species","make vaccines from animals"], a:0, p:"Kultur jaringan memperbanyak tanaman identik dalam jumlah besar dan waktu singkat."},
+  {q:"Insulin untuk penderita diabetes kini diproduksi oleh bakteri yang disisipi gen insulin manusia. Teknik ini termasuk …", o:["fermentasi","kultur jaringan","rekayasa genetika (DNA rekombinan)","hibridisasi","kloning hewan"], a:2, p:"Penyisipan gen ke bakteri = DNA rekombinan (bioteknologi modern)."},
+  {q:"Pasangan produk dan mikroorganisme yang tepat adalah …", o:["kecap – <i>Aspergillus wentii</i>","tempe – <i>Acetobacter xylinum</i>","yoghurt – <i>Rhizopus oryzae</i>","nata de coco – <i>Lactobacillus</i>","tapai – <i>Aspergillus</i>"], a:0, p:"Kecap: <i>Aspergillus wentii</i>. Tempe: <i>Rhizopus</i>; yoghurt: <i>Lactobacillus</i>; nata: <i>Acetobacter</i>; tapai: <i>Saccharomyces</i>."},
+  {q:"Untuk identifikasi DNA di tempat kejadian perkara, sampel rambut yang paling tepat diambil adalah …", o:["batang rambut yang terpotong","ujung rambut","rambut lengkap dengan akarnya","rambut yang sudah diwarnai","serpihan ketombe"], a:2, p:"Akar rambut mengandung sel berinti sehingga DNA intinya dapat dianalisis."},
+  {en:true, q:"In forensic science, fly larvae found on a body are mainly used to estimate …", o:["the blood type","the time since death","the fingerprint pattern","the victim's age","the weapon used"], a:1, p:"Entomologi forensik: tahap perkembangan larva lalat membantu memperkirakan waktu kematian."}
+ ]},
+{id:15, bid:"Kimia", nama:"Zat, atom, ikatan & pemisahan campuran", k:["Partikel zat padat rapat dan bergetar di tempat; cair agak renggang; gas sangat renggang dan bebas.","Perubahan fisika: tidak ada zat baru (mencair, melarut). Perubahan kimia: zat baru (terbakar, berkarat, membusuk).","Proton = nomor atom; neutron = A − Z; ion positif melepas elektron, ion negatif menerima.","Ikatan ion: logam + nonlogam. Ikatan kovalen: nonlogam + nonlogam."],
+ r:["Pemisahan: filtrasi (ukuran partikel), distilasi (titik didih), kristalisasi, sublimasi, kromatografi, magnet, corong pisah","Campuran homogen: larutan, udara. Heterogen: suspensi, koloid"], j:"Kapur barus dan iodin menyublim; garam dari air laut → kristalisasi; air murni dari air laut → distilasi.",
+ soal:[
+  {q:"Susunan partikel zat padat yang benar adalah …", o:["sangat renggang dan bergerak bebas","rapat dan hanya bergetar di tempatnya","agak renggang dan dapat berpindah tempat","tidak memiliki gaya tarik antarpartikel","bentuknya mengikuti wadah"], a:1, p:"Partikel padat tersusun rapat dan teratur, gaya tarik kuat, hanya bergetar."},
+  {q:"Kapur barus di dalam lemari lama-kelamaan habis. Perubahan wujud yang terjadi adalah …", o:["mencair","menguap","menyublim","mengembun","membeku"], a:2, p:"Padat langsung menjadi gas = menyublim."},
+  {q:"Contoh perubahan kimia adalah …", o:["es mencair","gula larut dalam air","kertas terbakar","kaca pecah","air menguap"], a:2, p:"Kertas terbakar menghasilkan zat baru (abu, CO₂)."},
+  {q:"Atom klorin memiliki nomor atom 17 dan nomor massa 35. Banyak neutronnya adalah …", o:["17","18","35","52","34"], a:1, p:"Neutron = 35 − 17 = 18."},
+  {q:"Atom klorin cenderung menerima 1 elektron. Ion yang terbentuk adalah …", o:["Cl⁺","Cl⁻","Cl²⁺","Cl²⁻","Cl⁰"], a:1, p:"Menerima elektron → ion negatif Cl⁻."},
+  {en:true, q:"Which compound is held together by ionic bonds?", o:["H₂O","CO₂","CH₄","MgCl₂","NH₃"], a:3, p:"MgCl₂: logam (Mg) + nonlogam (Cl) → ikatan ion. Lainnya kovalen."},
+  {q:"Logam yang paling sering digunakan untuk kabel listrik karena penghantar listrik yang baik dan relatif murah adalah …", o:["besi (Fe)","tembaga (Cu)","emas (Au)","raksa (Hg)","timbal (Pb)"], a:1, p:"Tembaga (Cu) konduktor baik dan harganya terjangkau."},
+  {q:"Kelompok berikut yang semuanya campuran homogen adalah …", o:["air gula, udara, sirup","susu, santan, air kopi","air pasir, air lumpur, udara","minyak dan air, susu, udara","pasir, garam, air"], a:0, p:"Air gula, udara, dan sirup homogen. Susu dan santan koloid; air pasir suspensi."},
+  {q:"Untuk memperoleh air murni dari air laut, metode yang paling tepat adalah …", o:["filtrasi","distilasi","sublimasi","kromatografi","dekantasi"], a:1, p:"Air menguap lalu diembunkan (distilasi), garam tertinggal."},
+  {en:true, q:"What is the easiest way to separate iron filings from sand?", o:["Filtration","Evaporation","Using a magnet","Distillation","Chromatography"], a:2, p:"Serbuk besi tertarik magnet, pasir tidak."}
+ ]},
+{id:16, bid:"Kimia", nama:"Asam-basa, zat aditif/adiktif & stoikiometri", k:["Asam: pH < 7, rasa masam, memerahkan lakmus biru, korosif. Basa: pH > 7, licin, membirukan lakmus merah, kaustik.","Asam + basa → garam + air (netralisasi).","Zat aditif: pengawet, pewarna, pemanis, penyedap. Zat adiktif menyebabkan ketergantungan (nikotin, kafein, alkohol).","1 mol = 6,02 × 10²³ partikel."],
+ r:["n = massa / Mr","Gas STP: V = n × 22,4 L","Hukum kekekalan massa: massa sebelum = massa sesudah reaksi (wadah tertutup)"], j:"Pewarna alami: kunyit (kuning), daun suji (hijau), buah naga (merah). Rhodamin B dan boraks dilarang untuk makanan.",
+ soal:[
+  {q:"Sifat-sifat berikut yang merupakan sifat basa adalah …", o:["rasanya masam dan korosif","licin, rasanya pahit, membirukan lakmus merah","pH kurang dari 7","memerahkan lakmus biru","bereaksi dengan logam menghasilkan gas hidrogen"], a:1, p:"Basa terasa licin dan pahit serta membirukan lakmus merah."},
+  {q:"Larutan sabun diuji dengan kertas lakmus. Hasil yang benar adalah …", o:["lakmus biru menjadi merah","lakmus merah menjadi biru","kedua lakmus tidak berubah","kedua lakmus menjadi merah","lakmus merah menjadi kuning"], a:1, p:"Sabun bersifat basa → lakmus merah berubah biru."},
+  {q:"Garam dapur (NaCl) dapat terbentuk dari reaksi antara …", o:["HCl dan NaOH","H₂SO₄ dan KOH","HNO₃ dan NaOH","HCl dan KOH","CH₃COOH dan NaOH"], a:0, p:"HCl + NaOH → NaCl + H₂O."},
+  {en:true, q:"Which household substance is basic?", o:["Vinegar","Lemon juice","Soft drink","Baking soda solution","Tomato juice"], a:3, p:"Larutan soda kue (NaHCO₃) bersifat basa lemah; lainnya asam."},
+  {q:"Pasangan bahan pewarna alami dan warnanya yang tepat adalah …", o:["kunyit – hijau","daun suji – hijau","buah naga – kuning","wortel – biru","gula merah – putih"], a:1, p:"Daun suji memberi warna hijau; kunyit kuning; buah naga merah; wortel oranye."},
+  {q:"Nikotin dalam rokok termasuk zat adiktif yang dapat menyebabkan …", o:["tubuh lebih sehat","ketergantungan dan penyempitan pembuluh darah","peningkatan kapasitas paru-paru","kekebalan terhadap penyakit","pertumbuhan tulang lebih cepat"], a:1, p:"Nikotin menimbulkan ketergantungan dan menyempitkan pembuluh darah."},
+  {q:"Jumlah mol dari 9 gram air (Mr H₂O = 18) adalah …", o:["0,2 mol","0,5 mol","1 mol","2 mol","162 mol"], a:1, p:"n = 9/18 = 0,5 mol."},
+  {q:"Massa dari 0,2 mol NaOH (Mr = 40) adalah …", o:["2 g","4 g","8 g","20 g","200 g"], a:2, p:"m = n × Mr = 0,2 × 40 = 8 g."},
+  {en:true, q:"In a closed container, 10 g of substance A reacts completely with 6 g of substance B. What is the total mass of the products?", o:["4 g","6 g","10 g","16 g","60 g"], a:3, p:"Hukum kekekalan massa: 10 + 6 = 16 g."},
+  {q:"Volume 2 mol gas oksigen pada keadaan standar (STP) adalah …", o:["11,2 L","22,4 L","44,8 L","67,2 L","89,6 L"], a:2, p:"V = 2 × 22,4 = 44,8 L."}
+ ]}
+];
+
+</script>
+<script>
+/* Dua paket simulasi IPA orisinal, 40 soal campuran. b = nomor bab terkait. */
+window.SIM = [
+{nama:"Simulasi IPA 1", soal:[
+ {b:1, q:"Alat ukur yang paling tepat untuk mengukur diameter dalam sebuah tabung reaksi adalah …", o:["mistar","meteran kain","jangka sorong","mikrometer sekrup","neraca"], a:2, p:"Jangka sorong memiliki rahang atas untuk mengukur diameter dalam."},
+ {b:1, en:true, q:"How many cubic centimetres are there in 2.5 litres?", o:["25 cm³","250 cm³","2,500 cm³","25,000 cm³","0.25 cm³"], a:2, p:"1 L = 1.000 cm³ → 2,5 L = 2.500 cm³."},
+ {b:1, q:"Suhu 60 °C sama dengan …", o:["40 °R","48 °R","75 °R","108 °R","333 °R"], a:1, p:"R = 4/5 × 60 = 48 °R."},
+ {b:2, q:"Kereta melaju tetap 90 km/jam selama 20 menit. Jarak yang ditempuh adalah …", o:["18 km","30 km","45 km","60 km","1.800 km"], a:1, p:"20 menit = 1/3 jam. s = 90 × 1/3 = 30 km."},
+ {b:2, q:"Balok 8 kg mula-mula diam ditarik gaya tetap 40 N di lantai licin. Jarak yang ditempuh setelah 2 s adalah …", o:["5 m","10 m","20 m","40 m","80 m"], a:1, p:"a = 40/8 = 5 m/s². s = ½ × 5 × 4 = 10 m."},
+ {b:2, en:true, q:"What is the weight on Earth of an object with a mass of 50 kg? (g = 9.8 m/s²)", o:["50 N","59.8 N","490 N","500 N","5.1 N"], a:2, p:"w = 50 × 9,8 = 490 N."},
+ {b:3, q:"Sebuah tuas memiliki keuntungan mekanis 5. Gaya minimal untuk mengangkat beban 1.500 N adalah …", o:["150 N","300 N","1.495 N","1.505 N","7.500 N"], a:1, p:"F = 1.500/5 = 300 N."},
+ {b:3, q:"Buah kelapa 2 kg tergantung pada ketinggian 8 m (g = 10 m/s²). Energi potensialnya adalah …", o:["16 J","20 J","80 J","160 J","1.600 J"], a:3, p:"Ep = 2 × 10 × 8 = 160 J."},
+ {b:4, q:"Kalor yang diperlukan untuk memanaskan 3 kg air dari 20 °C hingga 100 °C adalah … (c = 4.200 J/kg°C)", o:["252 kJ","336 kJ","1.008 kJ","1.260 kJ","1.512 kJ"], a:2, p:"Q = 3 × 4.200 × 80 = 1.008.000 J = 1.008 kJ."},
+ {b:4, en:true, q:"A metal spoon left in hot soup soon becomes hot at the handle. This heat transfer is called …", o:["radiation","convection","conduction","evaporation","insulation"], a:2, p:"Kalor merambat melalui zat padat tanpa perpindahan partikel = konduksi."},
+ {b:5, q:"Penyelam berada pada kedalaman 5 m di bawah permukaan air (ρ = 1.000 kg/m³, g = 10 m/s²). Tekanan hidrostatis yang dialaminya adalah …", o:["500 Pa","5.000 Pa","50.000 Pa","500.000 Pa","50 Pa"], a:2, p:"Ph = 1.000 × 10 × 5 = 50.000 Pa."},
+ {b:5, q:"Pengangkat mobil hidrolik memiliki perbandingan luas pengisap kecil dan besar 1 : 50. Untuk mengangkat mobil 15.000 N diperlukan gaya …", o:["150 N","300 N","750 N","3.000 N","750.000 N"], a:1, p:"F₁ = 15.000 × 1/50 = 300 N."},
+ {b:5, q:"Benda bervolume 2 dm³ tercelup seluruhnya di dalam air (ρ = 1.000 kg/m³, g = 10 m/s²). Gaya apung pada benda adalah …", o:["2 N","20 N","200 N","2.000 N","0,2 N"], a:1, p:"V = 0,002 m³. Fa = 1.000 × 10 × 0,002 = 20 N."},
+ {b:6, q:"Bunyi berfrekuensi 680 Hz merambat di udara dengan kecepatan 340 m/s. Panjang gelombangnya adalah …", o:["0,5 m","2 m","20 m","231.200 m","1.020 m"], a:0, p:"λ = v/f = 340/680 = 0,5 m."},
+ {b:6, en:true, q:"Why can't astronauts on the Moon hear each other talk without radios?", o:["The Moon is too cold","Sound needs a medium and there is no air on the Moon","Their helmets block light","The Moon has strong gravity","Sound travels too fast in space"], a:1, p:"Bunyi membutuhkan medium; di Bulan tidak ada udara."},
+ {b:7, q:"Benda diletakkan 20 cm di depan cermin cekung berjarak fokus 15 cm. Perbesaran bayangannya adalah …", o:["0,75 kali","1 kali","2 kali","3 kali","4 kali"], a:3, p:"1/s' = 1/15 − 1/20 = 1/60 → s' = 60 cm. M = 60/20 = 3 kali."},
+ {b:7, q:"Seseorang memakai kacamata −0,5 dioptri. Titik jauh mata orang tersebut adalah …", o:["50 cm","100 cm","200 cm","250 cm","tak hingga"], a:2, p:"P = −100/PR → −0,5 = −100/PR → PR = 200 cm."},
+ {b:8, q:"Arus 0,5 A mengalir pada hambatan 10 Ω. Beda potensial pada hambatan adalah …", o:["0,05 V","2 V","5 V","10,5 V","20 V"], a:2, p:"V = 0,5 × 10 = 5 V."},
+ {b:8, en:true, q:"Three identical bulbs are connected in series. If one bulb burns out, what happens?", o:["The other bulbs become brighter","Only that bulb goes out","All the bulbs go out","The current increases","Nothing changes"], a:2, p:"Rangkaian seri hanya punya satu jalur arus; satu putus, semua padam."},
+ {b:8, q:"Trafo ideal dengan tegangan primer 220 V dan tegangan sekunder 11 V. Jika arus sekunder 2 A, arus primernya adalah …", o:["0,05 A","0,1 A","2 A","20 A","40 A"], a:1, p:"Vp Ip = Vs Is → 220 Ip = 11 × 2 → Ip = 0,1 A."},
+ {b:8, q:"Jarum kompas selalu menunjuk arah utara-selatan karena …", o:["dipengaruhi gravitasi bumi","kutub utara jarum ditarik kutub selatan magnet bumi yang berada di sekitar kutub utara geografis","bumi berotasi","pengaruh medan listrik bumi","jarum terbuat dari tembaga"], a:1, p:"Kutub selatan magnet bumi berada di sekitar kutub utara geografis sehingga menarik kutub utara jarum."},
+ {b:9, en:true, q:"Which planet is known as the Red Planet?", o:["Venus","Mars","Jupiter","Mercury","Saturn"], a:1, p:"Mars tampak merah karena tanahnya mengandung oksida besi."},
+ {b:9, q:"Pada gerhana matahari total, daerah di bumi yang mengalami gerhana total adalah daerah yang terkena …", o:["penumbra bumi","umbra bulan","penumbra bulan","umbra bumi","cahaya bulan"], a:1, p:"Gerhana matahari total terlihat di daerah umbra (bayangan inti) bulan."},
+ {b:10, q:"Yang termasuk pertumbuhan pada makhluk hidup adalah …", o:["bunga matahari menghadap matahari","bertambahnya tinggi badan yang tidak dapat kembali","bernapas lebih cepat saat berlari","berkeringat","kucing melahirkan"], a:1, p:"Pertumbuhan = bertambah ukuran yang bersifat tidak dapat balik (irreversible)."},
+ {b:10, q:"Tumbuhan yang berkembang biak dengan spora serta memiliki akar, batang, dan daun sejati adalah …", o:["lumut","paku","jagung","pinus","jamur"], a:1, p:"Paku (Pteridophyta): kormus sejati, reproduksi dengan spora."},
+ {b:11, en:true, q:"What is the role of decomposers such as bacteria and fungi in an ecosystem?", o:["Produce food by photosynthesis","Break down dead organisms and return nutrients to the soil","Eat herbivores","Pollinate flowers","Produce oxygen"], a:1, p:"Dekomposer menguraikan sisa organisme menjadi zat yang dapat dipakai kembali."},
+ {b:11, q:"Gas buang kendaraan yang berbahaya karena mudah mengikat hemoglobin darah adalah …", o:["O₂","N₂","CO","H₂O","He"], a:2, p:"CO berikatan dengan hemoglobin lebih kuat dari O₂ → tubuh kekurangan oksigen."},
+ {b:12, q:"Kerapuhan tulang (osteoporosis) terutama disebabkan oleh kekurangan …", o:["vitamin C","kalsium","zat besi","iodium","karbohidrat"], a:1, p:"Kalsium (dan vitamin D) diperlukan untuk kepadatan tulang."},
+ {b:12, q:"Cairan empedu berfungsi … dan dihasilkan oleh …", o:["mencerna protein; lambung","mengemulsikan lemak; hati","mengubah amilum; pankreas","membunuh kuman; usus","menyerap air; usus besar"], a:1, p:"Empedu dihasilkan hati, disimpan di kantong empedu, dan mengemulsikan lemak."},
+ {b:12, en:true, q:"Which blood vessel carries oxygen-rich blood from the lungs to the heart?", o:["Pulmonary artery","Pulmonary vein","Aorta","Vena cava","Capillary of the leg"], a:1, p:"Vena pulmonalis membawa darah kaya O₂ dari paru-paru ke serambi kiri."},
+ {b:12, q:"Volume udara yang keluar-masuk paru-paru pada pernapasan biasa (udara tidal) sekitar …", o:["150 mL","500 mL","1.500 mL","3.500 mL","5.000 mL"], a:1, p:"Udara tidal ±500 mL."},
+ {b:12, q:"Organ ekskresi yang mengeluarkan keringat adalah …", o:["ginjal","hati","kulit","paru-paru","usus besar"], a:2, p:"Kelenjar keringat di kulit mengeluarkan air dan garam."},
+ {b:13, q:"Pernyataan yang benar tentang fotosintesis adalah …", o:["memerlukan O₂ dan menghasilkan CO₂","memerlukan CO₂ dan air, menghasilkan glukosa dan O₂","terjadi di mitokondria","tidak memerlukan cahaya","hanya terjadi pada malam hari"], a:1, p:"6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ di kloroplas dengan bantuan cahaya."},
+ {b:14, q:"Tanaman tinggi heterozigot (Tt) disilangkan dengan tanaman pendek (tt). Persentase keturunan tinggi adalah …", o:["0%","25%","50%","75%","100%"], a:2, p:"Tt × tt → Tt : tt = 1 : 1 → tinggi 50%."},
+ {b:14, en:true, q:"Which microorganism is used to make tempe?", o:["Lactobacillus","Rhizopus","Acetobacter","Saccharomyces","Escherichia coli"], a:1, p:"Kapang <i>Rhizopus</i> mengikat kedelai menjadi tempe."},
+ {b:15, q:"Rumus kimia asam sulfat adalah …", o:["HCl","HNO₃","H₂SO₄","CH₃COOH","H₂CO₃"], a:2, p:"Asam sulfat = H₂SO₄."},
+ {b:15, q:"Atom magnesium (nomor atom 12) cenderung melepas 2 elektron. Ion yang terbentuk adalah …", o:["Mg⁻","Mg²⁻","Mg⁺","Mg²⁺","Mg³⁺"], a:3, p:"Melepas 2 elektron → ion positif bermuatan 2+."},
+ {b:16, en:true, q:"What is the pH of pure water at 25 °C?", o:["0","5","7","9","14"], a:2, p:"Air murni netral, pH 7."},
+ {b:16, q:"Jumlah mol dari 11 gram CO₂ (Mr = 44) adalah …", o:["0,25 mol","0,5 mol","2 mol","4 mol","484 mol"], a:0, p:"n = 11/44 = 0,25 mol."},
+ {b:15, q:"Metode yang tepat untuk memisahkan pigmen-pigmen warna pada daun adalah …", o:["filtrasi","sublimasi","kromatografi","distilasi","magnetisasi"], a:2, p:"Kromatografi kertas memisahkan pigmen berdasarkan kecepatan rambat."}
+]},
+{nama:"Simulasi IPA 2", soal:[
+ {b:1, en:true, q:"What is the SI unit of electric current?", o:["Volt","Ohm","Ampere","Watt","Coulomb"], a:2, p:"Kuat arus termasuk besaran pokok dengan satuan ampere."},
+ {b:1, q:"Skala utama mikrometer sekrup menunjukkan 5,5 mm dan skala putar menunjukkan angka 12 (ketelitian 0,01 mm). Hasil pengukurannya adalah …", o:["5,12 mm","5,62 mm","6,7 mm","17,5 mm","5,512 mm"], a:1, p:"5,5 + 12 × 0,01 = 5,62 mm."},
+ {b:1, q:"Suhu 77 °F sama dengan …", o:["20 °C","25 °C","32 °C","45 °C","60 °C"], a:1, p:"C = 5/9 × (77 − 32) = 5/9 × 45 = 25 °C."},
+ {b:1, q:"Emas memiliki massa jenis 19,3 g/cm³. Massa emas bervolume 10 cm³ adalah …", o:["1,93 g","19,3 g","193 g","1.930 g","0,52 g"], a:2, p:"m = ρ V = 19,3 × 10 = 193 g."},
+ {b:2, q:"Batu jatuh bebas dari ketinggian tertentu (g = 10 m/s²). Kecepatan batu setelah 3 s adalah …", o:["3 m/s","10 m/s","30 m/s","45 m/s","90 m/s"], a:2, p:"v = g t = 10 × 3 = 30 m/s."},
+ {b:2, en:true, q:"Which is an example of friction being useful?", o:["Wearing down of shoe soles","Being able to walk without slipping","Engine parts becoming hot","Car tyres wearing out","Machines losing energy"], a:1, p:"Gesekan antara sepatu dan lantai membuat kita bisa berjalan tanpa tergelincir."},
+ {b:3, q:"Seorang anak mendorong tembok dengan gaya 200 N, tetapi tembok tidak bergeser. Usaha yang dilakukan anak adalah …", o:["0 J","100 J","200 J","400 J","tidak dapat ditentukan"], a:0, p:"Tidak ada perpindahan → W = F × 0 = 0 J."},
+ {b:3, q:"Takal dengan 4 tali penopang beban dipakai mengangkat beban 800 N. Gaya kuasa minimalnya adalah …", o:["100 N","200 N","400 N","800 N","3.200 N"], a:1, p:"KM = 4 → F = 800/4 = 200 N."},
+ {b:3, q:"Perubahan energi pada setrika listrik adalah …", o:["kalor → listrik","listrik → kalor","kimia → listrik","listrik → kimia","gerak → listrik"], a:1, p:"Energi listrik diubah menjadi energi kalor."},
+ {b:4, q:"Kalor yang diperlukan untuk meleburkan 1 kg es bersuhu 0 °C menjadi air 0 °C adalah … (L = 336.000 J/kg)", o:["4,2 kJ","33,6 kJ","336 kJ","420 kJ","2.100 kJ"], a:2, p:"Q = 1 × 336.000 = 336 kJ."},
+ {b:4, en:true, q:"How does heat from the Sun reach the Earth?", o:["By conduction","By convection","By radiation","Through the air only","Through ocean currents"], a:2, p:"Ruang antariksa hampa; kalor berpindah secara radiasi."},
+ {b:5, q:"Kapal selam dapat menyelam dengan cara …", o:["mengurangi isi tangki pemberat","mengisi tangki pemberat dengan air sehingga massa jenis rata-ratanya bertambah","menambah udara di tangki","memperbesar volume kapal","mematikan mesin"], a:1, p:"Tangki diisi air → massa jenis rata-rata > air laut → tenggelam."},
+ {b:5, q:"Tekanan udara di permukaan laut 76 cmHg dan turun 1 cmHg setiap naik 100 m. Tekanan udara di ketinggian 600 m adalah …", o:["60 cmHg","66 cmHg","70 cmHg","74 cmHg","82 cmHg"], a:2, p:"76 − 6 = 70 cmHg."},
+ {b:6, q:"Getaran berfrekuensi 50 Hz memiliki periode …", o:["0,02 s","0,2 s","0,5 s","2 s","50 s"], a:0, p:"T = 1/50 = 0,02 s."},
+ {b:6, en:true, q:"The loudness of a sound depends mainly on its …", o:["frequency","amplitude","wavelength","speed","period"], a:1, p:"Kuat-lemahnya bunyi ditentukan amplitudo."},
+ {b:6, q:"Sinyal sonar dipantulkan dasar laut dan diterima 2 s setelah dikirim. Jika cepat rambat bunyi di air laut 1.400 m/s, kedalaman laut adalah …", o:["700 m","1.400 m","2.800 m","5.600 m","350 m"], a:1, p:"d = 1.400 × 2 / 2 = 1.400 m."},
+ {b:7, q:"Lup berjarak fokus 5 cm digunakan dengan mata berakomodasi maksimum (titik dekat 25 cm). Perbesaran lup adalah …", o:["4 kali","5 kali","6 kali","20 kali","125 kali"], a:2, p:"M = 25/5 + 1 = 6 kali."},
+ {b:7, q:"Dasar kolam tampak lebih dangkal dari kedalaman sebenarnya. Peristiwa ini disebabkan oleh …", o:["pemantulan cahaya","pembiasan cahaya","dispersi cahaya","difraksi cahaya","polarisasi cahaya"], a:1, p:"Cahaya dibiaskan saat keluar dari air ke udara."},
+ {b:8, q:"Kawat B terbuat dari bahan yang sama dengan kawat A, tetapi panjangnya 2 kali dan luas penampangnya ½ kali kawat A. Hambatan kawat B adalah … hambatan kawat A.", o:["½ kali","sama","2 kali","4 kali","8 kali"], a:3, p:"R = ρL/A → (2L)/(½A) = 4 kali."},
+ {b:8, en:true, q:"Which material is a good electrical insulator?", o:["Copper","Aluminium","Rubber","Iron","Salt water"], a:2, p:"Karet tidak menghantarkan listrik."},
+ {b:8, q:"Alat yang memanfaatkan elektromagnet adalah …", o:["kompas","bel listrik","termometer","lup","setrika arang"], a:1, p:"Bel listrik bekerja dengan elektromagnet yang menarik pemukul."},
+ {b:8, q:"Kuat arus induksi pada kumparan akan makin besar jika …", o:["magnet didiamkan di dalam kumparan","magnet digerakkan keluar-masuk lebih cepat","jumlah lilitan dikurangi","magnet diganti kayu","kumparan dipotong"], a:1, p:"Perubahan fluks makin cepat → GGL induksi makin besar."},
+ {b:9, q:"Sabuk asteroid dalam tata surya terletak di antara orbit planet …", o:["Bumi dan Mars","Mars dan Jupiter","Jupiter dan Saturnus","Venus dan Bumi","Uranus dan Neptunus"], a:1, p:"Sabuk asteroid berada di antara Mars dan Jupiter."},
+ {b:9, en:true, q:"Why do we have a leap year every four years?", o:["Earth's rotation takes 25 hours","Earth's revolution takes about 365¼ days","The Moon orbits Earth in 28 days","The Sun moves faster in February","Earth's orbit is perfectly circular"], a:1, p:"Kelebihan ¼ hari per tahun dikumpulkan menjadi 1 hari tiap 4 tahun (29 Februari)."},
+ {b:10, q:"Hewan berkaki 8, tubuh terdiri atas sefalotoraks dan abdomen, termasuk kelas …", o:["Insecta","Arachnida","Crustacea","Myriapoda","Mollusca"], a:1, p:"Laba-laba, kalajengking: Arachnida (kaki 8)."},
+ {b:11, q:"Sekelompok rusa sejenis yang hidup di suatu padang rumput pada waktu yang sama disebut …", o:["individu","populasi","komunitas","ekosistem","biosfer"], a:1, p:"Populasi = kumpulan individu sejenis di tempat dan waktu yang sama."},
+ {b:11, en:true, q:"Which gases are the main contributors to the greenhouse effect?", o:["Oxygen and nitrogen","Carbon dioxide and methane","Helium and argon","Hydrogen and oxygen","Neon and nitrogen"], a:1, p:"CO₂ dan metana menahan panas di atmosfer."},
+ {b:12, q:"Tulang rawan (kartilago) terdapat pada …", o:["tulang paha","daun telinga","tulang rusuk bagian belakang","tengkorak","tulang lengan atas"], a:1, p:"Daun telinga dan ujung hidung tersusun tulang rawan elastis."},
+ {b:12, q:"Golongan darah yang disebut donor universal adalah …", o:["A","B","AB","O","A dan B"], a:3, p:"Golongan O tidak memiliki antigen A dan B pada sel darah merahnya."},
+ {b:12, q:"Pada fase ekspirasi pernapasan dada, yang terjadi adalah …", o:["otot antartulang rusuk berkontraksi, rongga dada membesar","otot antartulang rusuk berelaksasi, rongga dada mengecil","diafragma berkontraksi","tekanan paru-paru turun","udara masuk ke paru-paru"], a:1, p:"Ekspirasi dada: otot relaksasi → tulang rusuk turun → rongga dada mengecil → udara keluar."},
+ {b:12, en:true, q:"What is the main function of the large intestine?", o:["Digesting protein","Absorbing water","Producing bile","Absorbing glucose","Producing insulin"], a:1, p:"Usus besar menyerap air dari sisa makanan."},
+ {b:12, q:"Menstruasi terjadi karena …", o:["terjadi fertilisasi","sel telur tidak dibuahi sehingga dinding rahim (endometrium) luruh","ovulasi terhambat","hormon testosteron meningkat","zigot menempel di rahim"], a:1, p:"Tanpa fertilisasi, lapisan endometrium yang menebal luruh bersama darah."},
+ {b:13, q:"Jaringan yang mengangkut hasil fotosintesis dari daun ke seluruh tubuh tumbuhan adalah …", o:["xilem","floem","kambium","epidermis","stomata"], a:1, p:"Floem (pembuluh tapis) mengangkut hasil fotosintesis."},
+ {b:14, q:"Persilangan AaBb × aabb menghasilkan perbandingan fenotipe …", o:["9 : 3 : 3 : 1","3 : 1","1 : 2 : 1","1 : 1 : 1 : 1","1 : 1"], a:3, p:"Uji silang dihibrid: gamet AB, Ab, aB, ab × ab → 1 : 1 : 1 : 1."},
+ {b:14, en:true, q:"Which is an example of modern biotechnology?", o:["Making yoghurt","Making tapai","Pest-resistant transgenic crops","Making soy sauce","Making bread"], a:2, p:"Tanaman transgenik dihasilkan melalui rekayasa genetika."},
+ {b:15, q:"Isotop adalah atom-atom yang memiliki …", o:["nomor massa sama, nomor atom berbeda","nomor atom sama, jumlah neutron berbeda","jumlah neutron sama, proton berbeda","jumlah elektron berbeda saja","sifat kimia berbeda total"], a:1, p:"Isotop: proton (nomor atom) sama, neutron berbeda sehingga nomor massa berbeda."},
+ {b:15, q:"Yang termasuk molekul unsur adalah …", o:["H₂O","CO₂","O₃","NaCl","NH₃"], a:2, p:"O₃ (ozon) tersusun dari satu jenis atom (oksigen)."},
+ {b:16, q:"Sengatan lebah bersifat asam. Bahan yang tepat dioleskan untuk menetralkannya adalah …", o:["cuka","air jeruk","larutan soda kue","minuman bersoda","air garam asam"], a:2, p:"Asam dinetralkan basa lemah seperti soda kue."},
+ {b:16, en:true, q:"Caffeine in coffee is classified as a …", o:["depressant","stimulant","hallucinogen","preservative","sweetener"], a:1, p:"Kafein merangsang sistem saraf pusat (stimulan)."},
+ {b:16, q:"Pada reaksi 2H₂ + O₂ → 2H₂O, sebanyak 4 g gas H₂ (Ar H = 1, O = 16) bereaksi sempurna. Massa air yang terbentuk adalah …", o:["18 g","32 g","36 g","40 g","72 g"], a:2, p:"4 g H₂ = 2 mol → menghasilkan 2 mol H₂O = 2 × 18 = 36 g."}
+]}
+];
+
+</script>
+<script>
+/* Acak urutan pilihan secara tetap (seeded) agar kunci tersebar merata dan sama setiap dibuka */
+(function(){
+  function rng(s){return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
+  var n=9;
+  function mix(list){list.forEach(function(x){var r=rng(n+=45),idx=[0,1,2,3,4];
+    for(var i=4;i>0;i--){var j=Math.floor(r()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t;}
+    x.o=idx.map(function(i){return x.o[i];});x.a=idx.indexOf(x.a);});}
+  window.BAB.forEach(function(b){mix(b.soal);});
+  window.SIM.forEach(function(s){mix(s.soal);});
+})();
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='pradita.ipa.v1';let st={best:{},hist:[]};
+try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(st,JSON.parse(r));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const pad=n=>String(n).padStart(2,'0'),L='ABCDE';
+const mx=s=>String(s).replace(/⟦([^⟧]+)⟧/g,(m,b)=>{const rows=b.split(';').map(r=>r.split(','));return `<span class="mx" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(c=>`<span>${c.trim()}</span>`).join('')}</span>`;});
+const tgl=()=>new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+
+/* ---------- Peta bab ---------- */
+function dial(v){const r=26,c=2*Math.PI*r,f=v==null?0:v/100;return `<svg class="dial" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--co2)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${v>=80?'var(--ok)':'var(--co)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${v==null?'—':v}</text></svg>`;}
+function renderHome(){
+  $('#babGrid').innerHTML=BAB.map(b=>{const v=st.best[b.id];return `<a class="card gauge" href="#bab-${b.id}">${dial(v)}<div><span class="small mut">Bab ${b.id}</span><h3>${b.nama}</h3><span class="lvl ${b.bid==='Biologi'?'bio':b.bid==='Kimia'?'kim':''}">${b.bid}</span></div></a>`}).join('');
+  const vals=Object.values(st.best);$('#sBab').textContent=vals.filter(v=>v>=80).length+'/'+BAB.length;
+  $('#sAvg').textContent=vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length)+'%':'—';
+  const sim=st.hist.filter(h=>h.t==='sim').slice(-1)[0];$('#sSim').textContent=sim?sim.s+'%':'—';
+}
+
+/* ---------- Bab ---------- */
+let curBab=1;
+function renderBab(id){
+  curBab=id;const b=BAB.find(x=>x.id===id);
+  $('#babInfo').innerHTML=`<div class="bhead"><div><span class="small mut">Bab ${b.id} dari ${BAB.length} · ${b.bid}</span><h2>${b.nama}</h2></div>
+    <div class="bnav">${id>1?`<a class="btn" href="#bab-${id-1}">← Bab ${id-1}</a>`:''}${id<BAB.length?`<a class="btn" href="#bab-${id+1}">Bab ${id+1} →</a>`:''}</div></div>
+    <div class="card"><div class="mat"><div><h4>Konsep kunci</h4><ul>${b.k.map(x=>`<li>${mx(x)}</li>`).join('')}</ul></div>
+    <div><h4>Rumus & fakta penting</h4><div class="rumus">${b.r.map(x=>`<div>${mx(x)}</div>`).join('')}</div></div></div>
+    <div class="trap"><b>Jebakan & trik:</b> ${b.j}</div>
+    <div class="modes"><button class="btn pri" data-go="lat" type="button">Latihan ${b.soal.length} soal (pembahasan langsung)</button><button class="btn acc" data-go="uji" type="button">Uji bab · 15 menit</button>${st.best[id]!=null?`<span class="small mut" style="align-self:center">Nilai terbaik: ${st.best[id]}%</span>`:''}</div></div>`;
+  $('#babQuiz').innerHTML='';
+}
+$('#babInfo').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const b=BAB.find(x=>x.id===curBab);
+  start({el:'#babQuiz',title:'Bab '+b.id+' · '+b.nama,soal:b.soal.map(q=>Object.assign({b:b.id},q)),mode:g.dataset.go==='lat'?'lat':'to',min:15,kind:'bab',id:b.id});
+  $('#babQuiz').scrollIntoView({behavior:'smooth'});});
+
+/* ---------- Simulasi ---------- */
+function renderSimPick(){
+  const cards=SIM.map((s,i)=>({t:s.nama,d:'Paket tetap 40 soal campuran semua bab, '+s.soal.filter(q=>q.en).length+' soal berbahasa Inggris.',k:'s'+i}));
+  cards.push({t:'Simulasi acak',d:'40 soal diambil acak dari bank '+BAB.reduce((a,b)=>a+b.soal.length,0)+' soal latihan bab. Berbeda setiap kali.',k:'r'});
+  $('#simCards').innerHTML=cards.map(c=>`<div class="card"><h3>${c.t}</h3><p class="mut small">${c.d}</p><button class="btn pri" data-sim="${c.k}" type="button">Mulai · 90 menit</button></div>`).join('');
+  const h=st.hist.slice(-10).reverse();
+  $('#hist').innerHTML=h.length?`<div class="bars">${h.map(x=>`<div class="bar"><span>${x.n} <span class="mut">${x.d}</span></span><div class="tr"><i style="width:${x.s}%;background:${x.s>=80?'var(--ok)':'var(--co)'}"></i></div><span>${x.s}%</span></div>`).join('')}</div>`:'<p class="mut">Belum ada riwayat. Nilai uji bab dan simulasi akan muncul di sini.</p>';
+}
+$('#simCards').addEventListener('click',e=>{const b=e.target.closest('[data-sim]');if(!b)return;const k=b.dataset.sim;let soal,nama;
+  if(k==='r'){const pool=BAB.flatMap(x=>x.soal.map(q=>Object.assign({b:x.id},q)));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}soal=pool.slice(0,40).sort((a,b)=>a.b-b.b);nama='Simulasi acak';}
+  else{const s=SIM[+k.slice(1)];soal=s.soal;nama=s.nama;}
+  $('#simPick').classList.add('hide');start({el:'#simQuiz',title:nama,soal,mode:'to',min:90,kind:'sim'});window.scrollTo(0,0);});
+
+/* ---------- Mesin ujian ---------- */
+let T=null,tick=null;
+function start(o){clearInterval(tick);T=Object.assign(o,{ans:o.soal.map(()=>null),rag:o.soal.map(()=>false),cur:0,end:Date.now()+o.min*60000,done:false});if(o.mode==='to')tick=setInterval(upd,1000);draw();}
+function upd(){const el=$('#timer');if(!T||T.done||!el)return;const ms=T.end-Date.now();if(ms<=0){finish(true);return;}el.textContent=pad(Math.floor(ms/60000))+':'+pad(Math.floor(ms%60000/1000));el.classList.toggle('low',ms<5*60000);}
+const babName=id=>{const b=BAB.find(x=>x.id===id);return b?b.nama:'';};
+function draw(){
+  const q=T.soal[T.cur],i=T.cur,a=T.ans[i],lat=T.mode==='lat',show=lat&&a!==null,n=T.soal.length;
+  $(T.el).innerHTML=`<div class="cbar"><div><h2 style="font-size:30px">${T.title}</h2><span class="small mut">${lat?'Mode latihan':'Mode ujian'} · ${T.ans.filter(x=>x!==null).length}/${n} terjawab</span></div>
+    ${lat?'':'<div class="timer" id="timer">--:--</div>'}<button class="btn pri" data-act="sub" type="button">${lat?'Selesai':'Kumpulkan'}</button></div>
+  <div class="cbt"><div class="card">
+    <div class="qtopic">Soal ${i+1} dari ${n}${T.kind==='sim'?' · Bab '+q.b+' '+babName(q.b):''}${q.en?' · English':''}</div>
+    <div class="qtxt">${mx(q.q)}</div>
+    ${q.o.map((o,j)=>{let c=a===j?'sel':'';if(show){c=j===q.a?'right':a===j?'wrong':'';}return `<button class="choice ${c}" data-c="${j}" type="button" ${show?'disabled':''}><b>${L[j]}</b><span>${mx(o)}</span></button>`}).join('')}
+    ${lat?'':`<div class="sure"><label><input type="radio" name="yr" value="y" ${!T.rag[i]?'checked':''}> Saya Yakin</label><label><input type="radio" name="yr" value="r" ${T.rag[i]?'checked':''}> Saya Ragu</label></div>`}
+    ${show?`<div class="expl"><b>${a===q.a?'Benar!':'Belum tepat. Jawaban '+L[q.a]+'.'}</b> ${mx(q.p)}</div>`:''}
+    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px"><button class="btn" data-act="prev" type="button" ${i===0?'disabled':''}>← Sebelumnya</button><button class="btn pri" data-act="next" type="button" ${i===n-1?'disabled':''}>Berikutnya →</button></div>
+  </div><aside class="card"><h3 style="font-size:20px">Nomor soal</h3>
+    <div class="legend">${lat?'<span><i style="background:var(--ok)"></i>Benar</span><span><i style="background:var(--acc)"></i>Salah</span>':'<span><i style="background:var(--co)"></i>Yakin</span><span><i style="background:var(--rg)"></i>Ragu</span>'}<span><i style="border:1.5px solid var(--line)"></i>Kosong</span></div>
+    <div class="navq">${T.soal.map((s,j)=>{let c='';if(T.ans[j]!==null)c=lat?(T.ans[j]===s.a?'ok':'no'):(T.rag[j]?'rag':'ans');return `<button type="button" data-n="${j}" class="${c} ${j===i?'cur':''}">${j+1}</button>`}).join('')}</div>
+    <button class="btn" data-act="quit" type="button" style="margin-top:14px;width:100%">Batalkan</button></aside></div>`;
+  if(!lat)upd();
+}
+function onClick(e){
+  if(!T||T.done||!e.target.closest(T.el))return;const t=e.target;
+  const c=t.closest('[data-c]');if(c&&!c.disabled){T.ans[T.cur]=+c.dataset.c;draw();return;}
+  const n=t.closest('[data-n]');if(n){T.cur=+n.dataset.n;draw();top();return;}
+  const act=t.closest('[data-act]');if(!act)return;const A=act.dataset.act;
+  if(A==='prev'&&T.cur>0){T.cur--;draw();top();}
+  if(A==='next'&&T.cur<T.soal.length-1){T.cur++;draw();top();}
+  if(A==='sub'){const k=T.ans.filter(x=>x===null).length,r=T.rag.filter((x,j)=>x&&T.ans[j]!==null).length;
+    ask(T.mode==='lat'?'Selesaikan latihan?':'Kumpulkan jawaban?',`${k} soal masih kosong${T.mode==='lat'?'':' dan '+r+' ditandai ragu'}. Jawaban tidak bisa diubah setelah ini.`,'Kumpulkan',()=>finish(false));}
+  if(A==='quit')ask('Batalkan?','Jawaban yang sudah diisi akan hilang.','Ya, batalkan',()=>{clearInterval(tick);const el=T.el;T=null;$(el).innerHTML='';if(el==='#simQuiz')$('#simPick').classList.remove('hide');});
+}
+function top(){const el=$(T.el+' .cbt');if(el&&el.getBoundingClientRect().top<0)el.scrollIntoView();}
+document.addEventListener('click',onClick);
+document.addEventListener('change',e=>{if(T&&e.target.name==='yr'){T.rag[T.cur]=e.target.value==='r';draw();}});
+let cb=null;function ask(t,p,y,f){$('#dlgT').textContent=t;$('#dlgP').textContent=p;$('#dlgYes').textContent=y;cb=f;$('#dlg').classList.remove('hide');$('#dlgYes').focus();}
+$('#dlgNo').addEventListener('click',()=>$('#dlg').classList.add('hide'));
+$('#dlgYes').addEventListener('click',()=>{$('#dlg').classList.add('hide');if(cb)cb();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').classList.add('hide');});
+function finish(auto){
+  clearInterval(tick);T.done=true;const arr=T.soal,benar=arr.filter((q,j)=>T.ans[j]===q.a).length,s=Math.round(benar/arr.length*100);
+  if(T.kind==='bab'){st.best[T.id]=Math.max(st.best[T.id]||0,s);}
+  st.hist.push({t:T.kind,n:T.title,s,d:tgl()});save();
+  const by={};arr.forEach((q,j)=>{by[q.b]=by[q.b]||[0,0];by[q.b][1]++;if(T.ans[j]===q.a)by[q.b][0]++;});
+  const weak=Object.entries(by).filter(([k,v])=>v[0]<v[1]).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1]);
+  const msg=s>=85?'Luar biasa, pertahankan!':s>=80?'Target 80% tercapai.':s>=60?'Lumayan. Pelajari pembahasan soal yang salah lalu ulangi.':'Baca ulang ringkasan materi dan kerjakan latihan dulu.';
+  $(T.el).innerHTML=`<div class="card"><div class="score"><div class="big">${s}%</div><div><h2 style="font-size:30px">${T.title} — ${benar} benar dari ${arr.length}</h2><p class="mut">${auto?'Waktu habis, jawaban otomatis dikumpulkan. ':''}${msg}</p></div></div>
+    ${T.kind==='sim'&&weak.length?`<h3 style="margin-top:14px">Bab yang perlu diulang</h3><div class="bars">${weak.slice(0,8).map(([k,v])=>`<div class="bar"><a href="#bab-${k}">Bab ${k} · ${babName(+k)}</a><div class="tr"><i style="width:${v[0]/v[1]*100}%"></i></div><span>${v[0]}/${v[1]}</span></div>`).join('')}</div>`:''}
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;align-items:center">${T.kind==='sim'?'<button class="btn pri" data-r="back" type="button">Pilih simulasi lain</button>':`<button class="btn pri" data-r="again" type="button">Ulangi bab ini</button>${T.id<BAB.length?`<a class="btn" href="#bab-${T.id+1}">Lanjut bab ${T.id+1} →</a>`:''}`}
+    <label style="display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="onlyW" style="width:20px;height:20px"> Tampilkan yang salah saja</label></div></div>
+    <div class="card" style="margin-top:16px" id="rev"></div>`;
+  const R=T;const rev=()=>{const ow=$('#onlyW').checked;$('#rev').innerHTML='<h3>Pembahasan</h3>'+arr.map((q,j)=>{const a=R.ans[j],ok=a===q.a;if(ow&&ok)return'';
+    return `<div class="ritem"><div class="small mut">Soal ${j+1}${R.kind==='sim'?' · Bab '+q.b+' '+babName(q.b):''}</div><div>${mx(q.q)}</div>
+    <div style="font-weight:700;color:${ok?'var(--ok)':'var(--acc)'}">${ok?'✓ Benar':'✗ '+(a===null?'Kosong':'Jawabanmu '+L[a]+'. '+mx(q.o[a]))} · Kunci ${L[q.a]}. ${mx(q.o[q.a])}</div><div class="expl">${mx(q.p)}</div></div>`}).join('');};
+  rev();$('#onlyW').addEventListener('change',rev);
+  const bk=$(R.el+' [data-r]');if(bk)bk.addEventListener('click',()=>{if(bk.dataset.r==='back'){$(R.el).innerHTML='';$('#simPick').classList.remove('hide');renderSimPick();}else start(Object.assign({},R,{done:false}));});
+  $(R.el).scrollIntoView();
+}
+
+/* ---------- Routing ---------- */
+function route(){
+  const h=location.hash.slice(1);let v='beranda',id=null;
+  const m=h.match(/^bab-(\d+)$/);if(m&&+m[1]>=1&&+m[1]<=BAB.length){v='bab';id=+m[1];}else if(h==='simulasi')v='simulasi';
+  if(T&&!T.done&&T.mode==='to'&&!(v==='simulasi'&&T.kind==='sim')&&!(v==='bab'&&T.kind==='bab'&&id===T.id)){/* tinggalkan ujian */clearInterval(tick);T=null;$('#simQuiz').innerHTML='';$('#simPick').classList.remove('hide');}
+  ['beranda','bab','simulasi'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));
+  $$('#nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  if(v==='beranda')renderHome();
+  if(v==='bab'&&!(T&&T.kind==='bab'&&T.id===id&&!T.done)){renderBab(id);$('#nav a[data-v=bab]').setAttribute('href','#bab-'+id);}
+  if(v==='simulasi'&&!(T&&T.kind==='sim'))renderSimPick();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
